@@ -21,7 +21,9 @@ const price = (name: string) =>
   numeric(name, {
     precision: 14,
     scale: 2,
-    mode: "number",
+    // Keep PostgreSQL NUMERIC values as decimal strings. Converting prices to
+    // JavaScript numbers would silently lose precision for some values.
+    mode: "string",
   }).notNull();
 
 export const phonesTable = pgTable(

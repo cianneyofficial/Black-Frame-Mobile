@@ -1,0 +1,134 @@
+La baseline PostgreSQL/Drizzle est validée.
+
+Nous passons maintenant à l'étape suivante :
+CRÉATION DU REPOSITORY POSTGRESQL EN LECTURE SEULE.
+
+IMPORTANT :
+- Ne modifie pas le frontend.
+- Ne touche pas à localStorage.
+- Ne modifie pas l'authentification.
+- Ne crée aucune route métier Express.
+- Ne lance aucune migration.
+- Ne lance pas drizzle-kit push.
+- Ne fais aucun DROP/TRUNCATE.
+- Ne modifie aucune donnée PostgreSQL.
+- Aucune opération INSERT/UPDATE/DELETE dans cette étape.
+
+OBJECTIF :
+
+Créer un Repository PostgreSQL propre pour :
+
+1. phones
+2. phone_media
+3. exchange_rates
+4. settings
+
+Le Repository doit utiliser :
+
+artifacts/api-server/src/lib/db.ts
+
+qui expose :
+- db
+- pool
+
+et utiliser exclusivement les modèles Drizzle présents dans :
+
+lib/db/src/schema/
+
+ARCHITECTURE :
+
+API future
+   ↓
+Repository
+   ↓
+artifacts/api-server/src/lib/db.ts
+   ↓
+@workspace/db
+   ↓
+Drizzle
+   ↓
+PostgreSQL
+
+POUR PHONES :
+
+Créer les opérations de lecture :
+
+- listPhones()
+- findPhoneById(id)
+- findPhoneByLegacyId(legacyId)
+
+Ne créer aucune opération d'écriture pour le moment.
+
+POUR PHONE_MEDIA :
+
+Créer les opérations de lecture :
+
+- listMediaByPhoneId(phoneId)
+- findMediaById(id)
+
+POUR EXCHANGE_RATES :
+
+Créer :
+
+- getCurrentExchangeRate()
+
+POUR SETTINGS :
+
+Créer :
+
+- getSetting(key)
+- getAllSettings()
+
+CONTRAINTES :
+
+- Utiliser Drizzle ORM.
+- Ne pas utiliser de SQL brut sauf si réellement nécessaire.
+- Ne pas utiliser localStorage.
+- Ne pas créer de données fictives.
+- Ne pas modifier PostgreSQL.
+- Respecter exactement les types du schéma Drizzle.
+- Gérer correctement les résultats inexistants.
+- Ne jamais exposer de credentials.
+- Garder le code typé TypeScript.
+
+IMPORTANT POUR LES TYPES :
+
+Vérifie précisément la conversion des champs numeric PostgreSQL/Drizzle.
+
+Les prix doivent conserver leur précision décimale.
+
+Ne transforme pas silencieusement les montants en valeurs approximatives.
+
+Vérifie également :
+- UUID ;
+- dates ;
+- nullable ;
+- enums ;
+- legacy_id.
+
+TESTS :
+
+Créer des tests du Repository qui vérifient au minimum :
+
+- lecture d'une table vide ;
+- recherche d'un UUID inexistant ;
+- recherche d'un legacyId inexistant ;
+- lecture des médias d'un téléphone inexistant ;
+- lecture d'un taux inexistant ;
+- lecture d'un setting inexistant.
+
+Comme les tables sont actuellement vides, les tests ne doivent pas insérer de données dans PostgreSQL.
+
+Si un test nécessite des données, utilise uniquement des mocks ou une stratégie de test isolée qui ne touche pas la base de développement.
+
+À la fin :
+
+1. donne les fichiers créés/modifiés ;
+2. lance le typecheck ;
+3. lance les tests ;
+4. lance le build API ;
+5. vérifie qu'aucune écriture PostgreSQL n'a été effectuée ;
+6. signale clairement les problèmes restants.
+
+NE CRÉE PAS ENCORE LES ROUTES EXPRESS.
+ARRÊTE-TOI APRÈS LA VALIDATION DU REPOSITORY.

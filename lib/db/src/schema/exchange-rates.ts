@@ -18,7 +18,9 @@ export const exchangeRatesTable = pgTable(
     rate: numeric("rate", {
       precision: 14,
       scale: 6,
-      mode: "number",
+      // Keep the exact PostgreSQL NUMERIC representation at the repository
+      // boundary instead of approximating it as a JavaScript number.
+      mode: "string",
     }).notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
