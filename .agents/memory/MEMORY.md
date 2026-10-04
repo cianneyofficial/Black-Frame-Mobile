@@ -1,2 +1,3 @@
 - [Admin/public contract checks](admin-public-contract-checks.md) — when admin and public share browser storage, validate both synchronized records and identical display/formatting rules.
 - [Drizzle schema validation](drizzle-schema-validation.md) — use idempotent generate when drizzle-kit check misreads this workspace's PostgreSQL config.
+- [Exact API decimals and dates](api-decimals-contract.md) — keep PostgreSQL numeric values as decimal strings and preserve date-only values on the wire.

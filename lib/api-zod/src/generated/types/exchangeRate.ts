@@ -12,7 +12,7 @@ export interface ExchangeRate {
   currencyFrom: string;
   /** @minLength 3 */
   currencyTo: string;
-  /** @exclusiveMinimum 0 */
-  rate: number;
+  /** @pattern ^(?=.*[1-9])(?:0|[1-9][0-9]{0,7})(?:\.[0-9]{1,6})?$ */
+  rate: string;
   updatedAt: Date;
 }

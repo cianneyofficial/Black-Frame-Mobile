@@ -14,6 +14,10 @@ tags:
     description: Inventory contract for phones
   - name: exchange-rates
     description: Currency conversion contract
+  - name: media
+    description: Phone media contract
+  - name: settings
+    description: Application settings contract
 paths:
   /healthz:
     get:
@@ -28,12 +32,14 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+        default:
+          $ref: "#/components/responses/InternalServerError"
   /phones:
     get:
       operationId: listPhones
       tags: [phones]
       summary: List phones
-      description: Returns phones from the future database-backed inventory.
+      description: Returns phones in the database-backed inventory.
       responses:
         "200":
           description: Phone inventory
@@ -43,6 +49,8 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Phone"
+        default:
+          $ref: "#/components/responses/InternalServerError"
     post:
       operationId: createPhone
       tags: [phones]
@@ -62,6 +70,10 @@ paths:
                 $ref: "#/components/schemas/Phone"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        default:
+          $ref: "#/components/responses/InternalServerError"
   /phones/{id}:
     parameters:
       - $ref: "#/components/parameters/PhoneId"
@@ -78,6 +90,8 @@ paths:
                 $ref: "#/components/schemas/Phone"
         "404":
           $ref: "#/components/responses/NotFound"
+        default:
+          $ref: "#/components/responses/InternalServerError"
     patch:
       operationId: updatePhone
       tags: [phones]
@@ -99,6 +113,10 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "404":
           $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        default:
+          $ref: "#/components/responses/InternalServerError"
     delete:
       operationId: deletePhone
       tags: [phones]
@@ -108,6 +126,8 @@ paths:
           description: Phone deleted
         "404":
           $ref: "#/components/responses/NotFound"
+        default:
+          $ref: "#/components/responses/InternalServerError"
   /phones/{id}/sold:
     parameters:
       - $ref: "#/components/parameters/PhoneId"
@@ -130,6 +150,10 @@ paths:
                 $ref: "#/components/schemas/Phone"
         "404":
           $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        default:
+          $ref: "#/components/responses/InternalServerError"
   /exchange-rates/current:
     get:
       operationId: getCurrentExchangeRate
@@ -142,6 +166,146 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ExchangeRate"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        default:
+          $ref: "#/components/responses/InternalServerError"
+    put:
+      operationId: putCurrentExchangeRate
+      tags: [exchange-rates]
+      summary: Set the current exchange rate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExchangeRateInput"
+      responses:
+        "200":
+          description: Updated exchange rate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExchangeRate"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        default:
+          $ref: "#/components/responses/InternalServerError"
+  /phones/{id}/media:
+    parameters:
+      - $ref: "#/components/parameters/PhoneId"
+    get:
+      operationId: listPhoneMedia
+      tags: [media]
+      summary: List media for a phone
+      responses:
+        "200":
+          description: Phone media
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PhoneMedia"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        default:
+          $ref: "#/components/responses/InternalServerError"
+    post:
+      operationId: createPhoneMedia
+      tags: [media]
+      summary: Add media to a phone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PhoneMediaInput"
+      responses:
+        "201":
+          description: Created media
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhoneMedia"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        default:
+          $ref: "#/components/responses/InternalServerError"
+  /phones/{id}/media/{mediaId}:
+    parameters:
+      - $ref: "#/components/parameters/PhoneId"
+      - name: mediaId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+    delete:
+      operationId: deletePhoneMedia
+      tags: [media]
+      summary: Delete phone media
+      responses:
+        "204":
+          description: Media deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        default:
+          $ref: "#/components/responses/InternalServerError"
+  /settings/{key}:
+    parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+    get:
+      operationId: getSetting
+      tags: [settings]
+      summary: Get a setting
+      responses:
+        "200":
+          description: Setting
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Setting"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        default:
+          $ref: "#/components/responses/InternalServerError"
+    put:
+      operationId: putSetting
+      tags: [settings]
+      summary: Set a setting
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingInput"
+      responses:
+        "200":
+          description: Updated setting
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Setting"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        default:
+          $ref: "#/components/responses/InternalServerError"
 components:
   parameters:
     PhoneId:
@@ -161,6 +325,18 @@ components:
             $ref: "#/components/schemas/ErrorResponse"
     NotFound:
       description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Conflict:
+      description: Resource conflict
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    InternalServerError:
+      description: Unexpected server error
       content:
         application/json:
           schema:
@@ -213,6 +389,7 @@ components:
       type: object
       required:
         - id
+        - legacyId
         - model
         - purchasePrice
         - repairCost
@@ -228,21 +405,23 @@ components:
       properties:
         id:
           type: string
+        legacyId:
+          type: ["string", "null"]
         model:
           type: string
           minLength: 1
         purchasePrice:
-          type: number
-          minimum: 0
+          type: string
+          pattern: "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$"
         repairCost:
-          type: number
-          minimum: 0
+          type: string
+          pattern: "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$"
         salePrice:
-          type: number
-          minimum: 0
+          type: string
+          pattern: "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$"
         minimumPrice:
-          type: number
-          minimum: 0
+          type: string
+          pattern: "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$"
         status:
           $ref: "#/components/schemas/PhoneStatus"
         purchaseDate:
@@ -278,18 +457,20 @@ components:
         model:
           type: string
           minLength: 1
+        legacyId:
+          type: ["string", "null"]
         purchasePrice:
-          type: number
-          minimum: 0
+          type: string
+          pattern: "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$"
         repairCost:
-          type: number
-          minimum: 0
+          type: string
+          pattern: "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$"
         salePrice:
-          type: number
-          minimum: 0
+          type: string
+          pattern: "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$"
         minimumPrice:
-          type: number
-          minimum: 0
+          type: string
+          pattern: "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$"
         status:
           $ref: "#/components/schemas/PhoneStatus"
         purchaseDate:
@@ -310,18 +491,20 @@ components:
         model:
           type: string
           minLength: 1
+        legacyId:
+          type: ["string", "null"]
         purchasePrice:
-          type: number
-          minimum: 0
+          type: string
+          pattern: "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$"
         repairCost:
-          type: number
-          minimum: 0
+          type: string
+          pattern: "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$"
         salePrice:
-          type: number
-          minimum: 0
+          type: string
+          pattern: "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$"
         minimumPrice:
-          type: number
-          minimum: 0
+          type: string
+          pattern: "^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$"
         status:
           $ref: "#/components/schemas/PhoneStatus"
         purchaseDate:
@@ -334,6 +517,7 @@ components:
           type: string
         media:
           type: array
+          description: Media items to add; existing items remain unchanged.
           items:
             $ref: "#/components/schemas/PhoneMediaInput"
     MarkSoldInput:
@@ -355,11 +539,42 @@ components:
           type: string
           minLength: 3
         rate:
-          type: number
-          exclusiveMinimum: 0
+          type: string
+          pattern: "^(?=.*[1-9])(?:0|[1-9][0-9]{0,7})(?:\\.[0-9]{1,6})?$"
         updatedAt:
           type: string
           format: date-time
+    ExchangeRateInput:
+      type: object
+      required: [currencyFrom, currencyTo, rate]
+      properties:
+        currencyFrom:
+          type: string
+          minLength: 3
+        currencyTo:
+          type: string
+          minLength: 3
+        rate:
+          type: string
+          pattern: "^(?=.*[1-9])(?:0|[1-9][0-9]{0,7})(?:\\.[0-9]{1,6})?$"
+    Setting:
+      type: object
+      required: [key, value, updatedAt]
+      properties:
+        key:
+          type: string
+          minLength: 1
+        value:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+    SettingInput:
+      type: object
+      required: [value]
+      properties:
+        value:
+          type: string
     ErrorResponse:
       type: object
       required: [error]

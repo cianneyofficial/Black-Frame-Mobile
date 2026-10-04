@@ -1,12 +1,18 @@
 import { eq } from "drizzle-orm";
 import { db as defaultDb } from "../lib/db";
-import { phoneMediaTable, type PhoneMedia } from "@workspace/db/schema";
+import {
+  phoneMediaTable,
+  type InsertPhoneMedia,
+  type PhoneMedia,
+} from "@workspace/db/schema";
 
 type Database = typeof defaultDb;
 
 export interface PhoneMediaRepository {
   listMediaByPhoneId(phoneId: PhoneMedia["phoneId"]): Promise<PhoneMedia[]>;
   findMediaById(id: PhoneMedia["id"]): Promise<PhoneMedia | undefined>;
+  createMedia(input: InsertPhoneMedia): Promise<PhoneMedia>;
+  deleteMediaById(id: PhoneMedia["id"]): Promise<PhoneMedia | undefined>;
 }
 
 export function createPhoneMediaRepository(
@@ -29,8 +35,31 @@ export function createPhoneMediaRepository(
 
       return rows[0];
     },
+
+    async createMedia(input) {
+      const rows = await database
+        .insert(phoneMediaTable)
+        .values(input)
+        .returning();
+
+      return rows[0];
+    },
+
+    async deleteMediaById(id) {
+      const rows = await database
+        .delete(phoneMediaTable)
+        .where(eq(phoneMediaTable.id, id))
+        .returning();
+
+      return rows[0];
+    },
   };
 }
 
 export const phoneMediaRepository = createPhoneMediaRepository();
-export const { listMediaByPhoneId, findMediaById } = phoneMediaRepository;
+export const {
+  listMediaByPhoneId,
+  findMediaById,
+  createMedia,
+  deleteMediaById,
+} = phoneMediaRepository;

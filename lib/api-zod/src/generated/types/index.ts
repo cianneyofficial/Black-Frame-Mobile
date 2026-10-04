@@ -7,9 +7,12 @@
  */
 
 export * from './badRequestResponse';
+export * from './conflictResponse';
 export * from './errorResponse';
 export * from './exchangeRate';
+export * from './exchangeRateInput';
 export * from './healthStatus';
+export * from './internalServerErrorResponse';
 export * from './markSoldInput';
 export * from './notFoundResponse';
 export * from './phone';
@@ -20,3 +23,5 @@ export * from './phoneMediaInputType';
 export * from './phoneMediaType';
 export * from './phoneStatus';
 export * from './phoneUpdate';
+export * from './setting';
+export * from './settingInput';

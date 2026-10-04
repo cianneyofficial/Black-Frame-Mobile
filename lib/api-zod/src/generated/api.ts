@@ -18,29 +18,26 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
- * Returns phones from the future database-backed inventory.
+ * Returns phones in the database-backed inventory.
  * @summary List phones
  */
 
-export const listPhonesResponsePurchasePriceMin = 0;
-
-export const listPhonesResponseRepairCostMin = 0;
-
-export const listPhonesResponseSalePriceMin = 0;
-
-export const listPhonesResponseMinimumPriceMin = 0;
-
+export const listPhonesResponsePurchasePriceRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
+export const listPhonesResponseRepairCostRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
+export const listPhonesResponseSalePriceRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
+export const listPhonesResponseMinimumPriceRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
 
 
 
 
 export const ListPhonesResponseItem = zod.object({
   "id": zod.string(),
+  "legacyId": zod.string().nullable(),
   "model": zod.string().min(1),
-  "purchasePrice": zod.number().min(listPhonesResponsePurchasePriceMin),
-  "repairCost": zod.number().min(listPhonesResponseRepairCostMin),
-  "salePrice": zod.number().min(listPhonesResponseSalePriceMin),
-  "minimumPrice": zod.number().min(listPhonesResponseMinimumPriceMin),
+  "purchasePrice": zod.string().regex(listPhonesResponsePurchasePriceRegExp),
+  "repairCost": zod.string().regex(listPhonesResponseRepairCostRegExp),
+  "salePrice": zod.string().regex(listPhonesResponseSalePriceRegExp),
+  "minimumPrice": zod.string().regex(listPhonesResponseMinimumPriceRegExp),
   "status": zod.enum(['Disponible', 'Réservé', 'Vendu']),
   "purchaseDate": zod.coerce.date(),
   "soldDate": zod.coerce.date().nullable(),
@@ -63,24 +60,21 @@ export const ListPhonesResponse = zod.array(ListPhonesResponseItem)
  * @summary Create a phone
  */
 
-export const createPhoneBodyPurchasePriceMin = 0;
-
-export const createPhoneBodyRepairCostMin = 0;
-
-export const createPhoneBodySalePriceMin = 0;
-
-export const createPhoneBodyMinimumPriceMin = 0;
-
+export const createPhoneBodyPurchasePriceRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
+export const createPhoneBodyRepairCostRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
+export const createPhoneBodySalePriceRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
+export const createPhoneBodyMinimumPriceRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
 
 
 
 
 export const CreatePhoneBody = zod.object({
   "model": zod.string().min(1),
-  "purchasePrice": zod.number().min(createPhoneBodyPurchasePriceMin),
-  "repairCost": zod.number().min(createPhoneBodyRepairCostMin),
-  "salePrice": zod.number().min(createPhoneBodySalePriceMin),
-  "minimumPrice": zod.number().min(createPhoneBodyMinimumPriceMin),
+  "legacyId": zod.string().nullish(),
+  "purchasePrice": zod.string().regex(createPhoneBodyPurchasePriceRegExp),
+  "repairCost": zod.string().regex(createPhoneBodyRepairCostRegExp),
+  "salePrice": zod.string().regex(createPhoneBodySalePriceRegExp),
+  "minimumPrice": zod.string().regex(createPhoneBodyMinimumPriceRegExp),
   "status": zod.enum(['Disponible', 'Réservé', 'Vendu']),
   "purchaseDate": zod.coerce.date(),
   "soldDate": zod.coerce.date().nullish(),
@@ -93,25 +87,22 @@ export const CreatePhoneBody = zod.object({
 })
 
 
-export const createPhoneResponsePurchasePriceMin = 0;
-
-export const createPhoneResponseRepairCostMin = 0;
-
-export const createPhoneResponseSalePriceMin = 0;
-
-export const createPhoneResponseMinimumPriceMin = 0;
-
+export const createPhoneResponsePurchasePriceRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
+export const createPhoneResponseRepairCostRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
+export const createPhoneResponseSalePriceRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
+export const createPhoneResponseMinimumPriceRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
 
 
 
 
 export const CreatePhoneResponse = zod.object({
   "id": zod.string(),
+  "legacyId": zod.string().nullable(),
   "model": zod.string().min(1),
-  "purchasePrice": zod.number().min(createPhoneResponsePurchasePriceMin),
-  "repairCost": zod.number().min(createPhoneResponseRepairCostMin),
-  "salePrice": zod.number().min(createPhoneResponseSalePriceMin),
-  "minimumPrice": zod.number().min(createPhoneResponseMinimumPriceMin),
+  "purchasePrice": zod.string().regex(createPhoneResponsePurchasePriceRegExp),
+  "repairCost": zod.string().regex(createPhoneResponseRepairCostRegExp),
+  "salePrice": zod.string().regex(createPhoneResponseSalePriceRegExp),
+  "minimumPrice": zod.string().regex(createPhoneResponseMinimumPriceRegExp),
   "status": zod.enum(['Disponible', 'Réservé', 'Vendu']),
   "purchaseDate": zod.coerce.date(),
   "soldDate": zod.coerce.date().nullable(),
@@ -127,6 +118,8 @@ export const CreatePhoneResponse = zod.object({
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
+
+
 /**
  * @summary Get a phone
  */
@@ -138,25 +131,22 @@ export const GetPhoneParams = zod.object({
 })
 
 
-export const getPhoneResponsePurchasePriceMin = 0;
-
-export const getPhoneResponseRepairCostMin = 0;
-
-export const getPhoneResponseSalePriceMin = 0;
-
-export const getPhoneResponseMinimumPriceMin = 0;
-
+export const getPhoneResponsePurchasePriceRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
+export const getPhoneResponseRepairCostRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
+export const getPhoneResponseSalePriceRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
+export const getPhoneResponseMinimumPriceRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
 
 
 
 
 export const GetPhoneResponse = zod.object({
   "id": zod.string(),
+  "legacyId": zod.string().nullable(),
   "model": zod.string().min(1),
-  "purchasePrice": zod.number().min(getPhoneResponsePurchasePriceMin),
-  "repairCost": zod.number().min(getPhoneResponseRepairCostMin),
-  "salePrice": zod.number().min(getPhoneResponseSalePriceMin),
-  "minimumPrice": zod.number().min(getPhoneResponseMinimumPriceMin),
+  "purchasePrice": zod.string().regex(getPhoneResponsePurchasePriceRegExp),
+  "repairCost": zod.string().regex(getPhoneResponseRepairCostRegExp),
+  "salePrice": zod.string().regex(getPhoneResponseSalePriceRegExp),
+  "minimumPrice": zod.string().regex(getPhoneResponseMinimumPriceRegExp),
   "status": zod.enum(['Disponible', 'Réservé', 'Vendu']),
   "purchaseDate": zod.coerce.date(),
   "soldDate": zod.coerce.date().nullable(),
@@ -172,6 +162,8 @@ export const GetPhoneResponse = zod.object({
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
+
+
 /**
  * @summary Update a phone
  */
@@ -183,24 +175,21 @@ export const UpdatePhoneParams = zod.object({
 })
 
 
-export const updatePhoneBodyPurchasePriceMin = 0;
-
-export const updatePhoneBodyRepairCostMin = 0;
-
-export const updatePhoneBodySalePriceMin = 0;
-
-export const updatePhoneBodyMinimumPriceMin = 0;
-
+export const updatePhoneBodyPurchasePriceRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
+export const updatePhoneBodyRepairCostRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
+export const updatePhoneBodySalePriceRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
+export const updatePhoneBodyMinimumPriceRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
 
 
 
 
 export const UpdatePhoneBody = zod.object({
   "model": zod.string().min(1).optional(),
-  "purchasePrice": zod.number().min(updatePhoneBodyPurchasePriceMin).optional(),
-  "repairCost": zod.number().min(updatePhoneBodyRepairCostMin).optional(),
-  "salePrice": zod.number().min(updatePhoneBodySalePriceMin).optional(),
-  "minimumPrice": zod.number().min(updatePhoneBodyMinimumPriceMin).optional(),
+  "legacyId": zod.string().nullish(),
+  "purchasePrice": zod.string().regex(updatePhoneBodyPurchasePriceRegExp).optional(),
+  "repairCost": zod.string().regex(updatePhoneBodyRepairCostRegExp).optional(),
+  "salePrice": zod.string().regex(updatePhoneBodySalePriceRegExp).optional(),
+  "minimumPrice": zod.string().regex(updatePhoneBodyMinimumPriceRegExp).optional(),
   "status": zod.enum(['Disponible', 'Réservé', 'Vendu']).optional(),
   "purchaseDate": zod.coerce.date().optional(),
   "soldDate": zod.coerce.date().nullish(),
@@ -209,29 +198,26 @@ export const UpdatePhoneBody = zod.object({
   "type": zod.enum(['image', 'video']),
   "url": zod.string().min(1),
   "filename": zod.string().min(1)
-})).optional()
+})).optional().describe('Media items to add; existing items remain unchanged.')
 })
 
 
-export const updatePhoneResponsePurchasePriceMin = 0;
-
-export const updatePhoneResponseRepairCostMin = 0;
-
-export const updatePhoneResponseSalePriceMin = 0;
-
-export const updatePhoneResponseMinimumPriceMin = 0;
-
+export const updatePhoneResponsePurchasePriceRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
+export const updatePhoneResponseRepairCostRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
+export const updatePhoneResponseSalePriceRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
+export const updatePhoneResponseMinimumPriceRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
 
 
 
 
 export const UpdatePhoneResponse = zod.object({
   "id": zod.string(),
+  "legacyId": zod.string().nullable(),
   "model": zod.string().min(1),
-  "purchasePrice": zod.number().min(updatePhoneResponsePurchasePriceMin),
-  "repairCost": zod.number().min(updatePhoneResponseRepairCostMin),
-  "salePrice": zod.number().min(updatePhoneResponseSalePriceMin),
-  "minimumPrice": zod.number().min(updatePhoneResponseMinimumPriceMin),
+  "purchasePrice": zod.string().regex(updatePhoneResponsePurchasePriceRegExp),
+  "repairCost": zod.string().regex(updatePhoneResponseRepairCostRegExp),
+  "salePrice": zod.string().regex(updatePhoneResponseSalePriceRegExp),
+  "minimumPrice": zod.string().regex(updatePhoneResponseMinimumPriceRegExp),
   "status": zod.enum(['Disponible', 'Réservé', 'Vendu']),
   "purchaseDate": zod.coerce.date(),
   "soldDate": zod.coerce.date().nullable(),
@@ -277,25 +263,22 @@ export const MarkPhoneSoldBody = zod.object({
 })
 
 
-export const markPhoneSoldResponsePurchasePriceMin = 0;
-
-export const markPhoneSoldResponseRepairCostMin = 0;
-
-export const markPhoneSoldResponseSalePriceMin = 0;
-
-export const markPhoneSoldResponseMinimumPriceMin = 0;
-
+export const markPhoneSoldResponsePurchasePriceRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
+export const markPhoneSoldResponseRepairCostRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
+export const markPhoneSoldResponseSalePriceRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
+export const markPhoneSoldResponseMinimumPriceRegExp = new RegExp('^(0|[1-9][0-9]{0,11})(\\.[0-9]{1,2})?$');
 
 
 
 
 export const MarkPhoneSoldResponse = zod.object({
   "id": zod.string(),
+  "legacyId": zod.string().nullable(),
   "model": zod.string().min(1),
-  "purchasePrice": zod.number().min(markPhoneSoldResponsePurchasePriceMin),
-  "repairCost": zod.number().min(markPhoneSoldResponseRepairCostMin),
-  "salePrice": zod.number().min(markPhoneSoldResponseSalePriceMin),
-  "minimumPrice": zod.number().min(markPhoneSoldResponseMinimumPriceMin),
+  "purchasePrice": zod.string().regex(markPhoneSoldResponsePurchasePriceRegExp),
+  "repairCost": zod.string().regex(markPhoneSoldResponseRepairCostRegExp),
+  "salePrice": zod.string().regex(markPhoneSoldResponseSalePriceRegExp),
+  "minimumPrice": zod.string().regex(markPhoneSoldResponseMinimumPriceRegExp),
   "status": zod.enum(['Disponible', 'Réservé', 'Vendu']),
   "purchaseDate": zod.coerce.date(),
   "soldDate": zod.coerce.date().nullable(),
@@ -320,14 +303,163 @@ export const getCurrentExchangeRateResponseCurrencyFromMin = 3;
 
 export const getCurrentExchangeRateResponseCurrencyToMin = 3;
 
-export const getCurrentExchangeRateResponseRateExclusiveMin = 0;
-
+export const getCurrentExchangeRateResponseRateRegExp = new RegExp('^(?=.*[1-9])(?:0|[1-9][0-9]{0,7})(?:\\.[0-9]{1,6})?$');
 
 
 export const GetCurrentExchangeRateResponse = zod.object({
   "id": zod.string(),
   "currencyFrom": zod.string().min(getCurrentExchangeRateResponseCurrencyFromMin),
   "currencyTo": zod.string().min(getCurrentExchangeRateResponseCurrencyToMin),
-  "rate": zod.number().gt(getCurrentExchangeRateResponseRateExclusiveMin),
+  "rate": zod.string().regex(getCurrentExchangeRateResponseRateRegExp),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Set the current exchange rate
+ */
+export const putCurrentExchangeRateBodyCurrencyFromMin = 3;
+
+export const putCurrentExchangeRateBodyCurrencyToMin = 3;
+
+export const putCurrentExchangeRateBodyRateRegExp = new RegExp('^(?=.*[1-9])(?:0|[1-9][0-9]{0,7})(?:\\.[0-9]{1,6})?$');
+
+
+export const PutCurrentExchangeRateBody = zod.object({
+  "currencyFrom": zod.string().min(putCurrentExchangeRateBodyCurrencyFromMin),
+  "currencyTo": zod.string().min(putCurrentExchangeRateBodyCurrencyToMin),
+  "rate": zod.string().regex(putCurrentExchangeRateBodyRateRegExp)
+})
+
+export const putCurrentExchangeRateResponseCurrencyFromMin = 3;
+
+export const putCurrentExchangeRateResponseCurrencyToMin = 3;
+
+export const putCurrentExchangeRateResponseRateRegExp = new RegExp('^(?=.*[1-9])(?:0|[1-9][0-9]{0,7})(?:\\.[0-9]{1,6})?$');
+
+
+export const PutCurrentExchangeRateResponse = zod.object({
+  "id": zod.string(),
+  "currencyFrom": zod.string().min(putCurrentExchangeRateResponseCurrencyFromMin),
+  "currencyTo": zod.string().min(putCurrentExchangeRateResponseCurrencyToMin),
+  "rate": zod.string().regex(putCurrentExchangeRateResponseRateRegExp),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List media for a phone
+ */
+
+
+
+export const ListPhoneMediaParams = zod.object({
+  "id": zod.coerce.string().min(1).describe('Database phone ID or migration-resolved phone ID')
+})
+
+
+
+
+
+export const ListPhoneMediaResponseItem = zod.object({
+  "id": zod.string(),
+  "phoneId": zod.string(),
+  "type": zod.enum(['image', 'video']),
+  "url": zod.string().min(1),
+  "filename": zod.string().min(1),
+  "createdAt": zod.coerce.date()
+})
+export const ListPhoneMediaResponse = zod.array(ListPhoneMediaResponseItem)
+
+
+/**
+ * @summary Add media to a phone
+ */
+
+
+
+export const CreatePhoneMediaParams = zod.object({
+  "id": zod.coerce.string().min(1).describe('Database phone ID or migration-resolved phone ID')
+})
+
+
+
+
+
+export const CreatePhoneMediaBody = zod.object({
+  "type": zod.enum(['image', 'video']),
+  "url": zod.string().min(1),
+  "filename": zod.string().min(1)
+})
+
+
+
+
+
+export const CreatePhoneMediaResponse = zod.object({
+  "id": zod.string(),
+  "phoneId": zod.string(),
+  "type": zod.enum(['image', 'video']),
+  "url": zod.string().min(1),
+  "filename": zod.string().min(1),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete phone media
+ */
+
+
+
+
+export const DeletePhoneMediaParams = zod.object({
+  "id": zod.coerce.string().min(1).describe('Database phone ID or migration-resolved phone ID'),
+  "mediaId": zod.coerce.string().min(1)
+})
+
+export const DeletePhoneMediaResponse = zod.void()
+
+
+/**
+ * @summary Get a setting
+ */
+
+
+
+export const GetSettingParams = zod.object({
+  "key": zod.coerce.string().min(1)
+})
+
+
+
+
+export const GetSettingResponse = zod.object({
+  "key": zod.string().min(1),
+  "value": zod.string(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Set a setting
+ */
+
+
+
+export const PutSettingParams = zod.object({
+  "key": zod.coerce.string().min(1)
+})
+
+export const PutSettingBody = zod.object({
+  "value": zod.string()
+})
+
+
+
+
+export const PutSettingResponse = zod.object({
+  "key": zod.string().min(1),
+  "value": zod.string(),
   "updatedAt": zod.coerce.date()
 })

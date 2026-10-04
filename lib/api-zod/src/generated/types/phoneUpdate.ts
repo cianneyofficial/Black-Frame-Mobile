@@ -11,18 +11,21 @@ import type { PhoneStatus } from './phoneStatus';
 export interface PhoneUpdate {
   /** @minLength 1 */
   model?: string;
-  /** @minimum 0 */
-  purchasePrice?: number;
-  /** @minimum 0 */
-  repairCost?: number;
-  /** @minimum 0 */
-  salePrice?: number;
-  /** @minimum 0 */
-  minimumPrice?: number;
+  /** @nullable */
+  legacyId?: string | null;
+  /** @pattern ^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$ */
+  purchasePrice?: string;
+  /** @pattern ^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$ */
+  repairCost?: string;
+  /** @pattern ^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$ */
+  salePrice?: string;
+  /** @pattern ^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$ */
+  minimumPrice?: string;
   status?: PhoneStatus;
   purchaseDate?: Date;
   /** @nullable */
   soldDate?: Date | null;
   notes?: string;
+  /** Media items to add; existing items remain unchanged. */
   media?: PhoneMediaInput[];
 }
