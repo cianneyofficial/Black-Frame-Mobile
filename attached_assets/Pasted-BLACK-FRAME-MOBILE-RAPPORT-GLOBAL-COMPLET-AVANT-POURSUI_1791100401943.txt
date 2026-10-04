@@ -1,0 +1,533 @@
+BLACK FRAME MOBILE — RAPPORT GLOBAL COMPLET AVANT POURSUITE
+
+Nous allons faire une pause sur les modifications et établir un état réel et complet de tout le projet.
+
+IMPORTANT :
+- NE MODIFIE AUCUN FICHIER.
+- NE CRÉE AUCUN FICHIER.
+- NE SUPPRIME AUCUN FICHIER.
+- NE LANCE AUCUNE MIGRATION.
+- NE LANCE PAS drizzle-kit push.
+- NE MODIFIE PAS PostgreSQL.
+- NE MODIFIE PAS localStorage.
+- NE MODIFIE PAS l'authentification.
+- NE MODIFIE PAS le frontend.
+- NE MODIFIE PAS les routes.
+- NE FAIS AUCUN INSERT / UPDATE / DELETE.
+- Audit strictement en lecture seule.
+
+OBJECTIF :
+Produire un RAPPORT GLOBAL DU PROJET BLACK FRAME MOBILE à l'état actuel.
+
+Le rapport doit comparer ce qui existe réellement dans le code avec l'architecture prévue.
+
+==================================================
+1. ARCHITECTURE GLOBALE
+==================================================
+
+Donne l'arborescence utile du monorepo et identifie :
+
+- frontend/public
+- admin React
+- API Express
+- @workspace/db
+- OpenAPI
+- api-zod
+- api-client-react
+- repositories
+- migrations Drizzle
+- tests
+- scripts
+- workflows
+- configuration
+
+Explique les dépendances entre les différentes couches.
+
+==================================================
+2. ÉTAT FRONTEND
+==================================================
+
+Audit complet de :
+
+- site public
+- catalogue
+- recherche
+- fiches téléphones
+- shop.html
+- boutique.html
+- about
+- contact
+- responsive
+- médias
+- statuts Disponible / Réservé / Vendu
+- affichage CDF/USD
+- taux de change
+- calculs prix
+- bénéfice
+- marge
+- ROI
+- alertes
+- historique
+- notifications
+- WhatsApp
+- animations
+- navigation
+
+Indique pour chaque fonctionnalité :
+
+✅ fonctionnelle
+⚠️ partielle
+❌ absente
+🔴 bloquante
+
+==================================================
+3. ÉTAT ADMIN REACT
+==================================================
+
+Audit :
+
+- dashboard
+- ajout téléphone
+- modification
+- suppression
+- changement de statut
+- passage vendu
+- prix
+- coût réparation
+- prix minimum
+- dates
+- notes
+- photos
+- vidéos
+- simulateur
+- bénéfice
+- marge
+- ROI
+- alertes
+- historique
+- taux de change
+- sauvegarde JSON
+- restauration JSON
+- validation migration
+- authentification actuelle
+
+Indique précisément la source de données actuelle de chaque fonctionnalité.
+
+==================================================
+4. LOCALSTORAGE
+==================================================
+
+Inventorie tous les keys utilisés.
+
+Pour chacun :
+
+- nom
+- fichier(s) qui l'utilisent
+- lecture/écriture
+- structure des données
+- dépendances
+- risque de perte
+- présence éventuelle de synchronisation entre onglets
+
+Vérifie notamment :
+
+blackframe_phones
+blackframe_rate
+admin_logged
+
+Cherche également d'éventuelles autres clés localStorage.
+
+==================================================
+5. MIGRATION / BACKUP
+==================================================
+
+Audit du système Phase A :
+
+- export JSON
+- import JSON
+- validation
+- restauration
+- doublons
+- conversion minPrice → minimumPrice
+- saleDate → soldDate
+- media[].src → url
+- legacyId
+- exchangeRate
+- restauration
+
+Vérifie que rien ne supprime automatiquement les données existantes.
+
+==================================================
+6. POSTGRESQL RÉEL
+==================================================
+
+Effectue uniquement des requêtes SELECT.
+
+Vérifie :
+
+- connexion utilisée
+- database
+- schema
+- tables
+- colonnes
+- types
+- nullable
+- enums
+- index
+- contraintes
+- clés étrangères
+- ON DELETE CASCADE
+- nombre de lignes
+
+Tables attendues :
+
+phones
+phone_media
+exchange_rates
+settings
+
+Donne le nombre réel de lignes dans chacune.
+
+NE MODIFIE RIEN.
+
+==================================================
+7. DRIZZLE
+==================================================
+
+Audit :
+
+- drizzle.config.ts
+- schema/index.ts
+- phones.ts
+- phone-media.ts
+- exchange-rates.ts
+- settings.ts
+- migration SQL
+- _journal.json
+- __drizzle_migrations
+
+Vérifie si la base et le schéma Drizzle sont réellement synchronisés.
+
+Signale toute différence.
+
+NE LANCE AUCUNE MIGRATION.
+
+==================================================
+8. REPOSITORIES
+==================================================
+
+Audit tous les repositories :
+
+- phones
+- phone-media
+- exchange-rates
+- settings
+
+Liste toutes les opérations disponibles.
+
+Indique :
+
+- lecture
+- écriture
+- validation
+- conversion numeric
+- dates
+- UUID
+- legacyId
+- erreurs
+- transactions éventuelles
+
+==================================================
+9. API EXPRESS
+==================================================
+
+Liste toutes les routes réellement montées.
+
+Pour chaque route :
+
+- méthode
+- URL
+- repository utilisé
+- validation
+- réponse
+- codes HTTP
+- authentification
+- état
+
+Vérifie particulièrement :
+
+GET /api/healthz
+
+GET /api/phones
+GET /api/phones/:id
+POST /api/phones
+PATCH /api/phones/:id
+DELETE /api/phones/:id
+POST /api/phones/:id/sold
+
+GET /api/phones/:id/media
+POST /api/phones/:id/media
+DELETE /api/phones/:id/media/:mediaId
+
+GET /api/exchange-rates/current
+PUT /api/exchange-rates/current
+
+GET /api/settings/:key
+PUT /api/settings/:key
+
+==================================================
+10. OPENAPI / ZOD / TYPES
+==================================================
+
+Comparer :
+
+OpenAPI
+↓
+api-zod
+↓
+api-client-react
+↓
+routes
+↓
+repositories
+↓
+Drizzle
+
+Cherche :
+
+- champs manquants
+- types incompatibles
+- dates
+- numeric
+- nullable
+- enums
+- media
+- legacyId
+- codes HTTP
+
+Signale chaque divergence.
+
+==================================================
+11. AUTHENTIFICATION
+==================================================
+
+Audit SANS LA MODIFIER.
+
+Décris :
+
+- login actuel
+- mot de passe
+- admin_logged
+- déconnexion
+- protection frontend
+- protection backend
+- sessions
+- expiration
+- rôles
+- permissions
+
+Liste précisément les routes d'écriture actuellement non protégées.
+
+==================================================
+12. MÉDIAS
+==================================================
+
+Audit le parcours complet :
+
+fichier
+↓
+Data URL / URL distante
+↓
+localStorage
+↓
+JSON
+↓
+migration
+↓
+phone_media
+↓
+API
+↓
+frontend
+
+Indique ce qui fonctionne réellement aujourd'hui et ce qui reste à connecter.
+
+==================================================
+13. TESTS
+==================================================
+
+Liste tous les tests existants.
+
+Donne :
+
+- nombre de tests
+- tests frontend
+- tests API
+- tests repository
+- tests PostgreSQL
+- tests d'intégration
+- tests sécurité
+
+Lance uniquement les tests existants sans modifier le projet.
+
+Donne le résultat exact :
+
+✅ passed
+⚠️ warnings
+❌ failed
+
+==================================================
+14. TYPECHECK / BUILD
+==================================================
+
+Exécute les vérifications existantes sans modifier le code :
+
+- typecheck global
+- typecheck DB
+- typecheck API
+- build API
+- build admin
+- build global si disponible
+
+Donne les résultats exacts.
+
+==================================================
+15. GIT
+==================================================
+
+Donne :
+
+- branche actuelle
+- dernier commit
+- git status
+- éventuels fichiers non suivis
+- éventuelles modifications locales
+- point de restauration gitsafe-backup
+- comparaison générale avec le point de restauration
+
+NE FAIS AUCUN COMMIT.
+
+==================================================
+16. WORKFLOWS REPLIT
+==================================================
+
+Liste les workflows importants :
+
+- API
+- frontend/admin
+- sandbox/mockup
+- autres
+
+Indique :
+
+- état
+- port
+- erreurs éventuelles
+- health check
+
+==================================================
+17. SÉCURITÉ
+==================================================
+
+Audit sans modifier :
+
+- secrets
+- variables d'environnement
+- DATABASE_URL
+- CORS
+- authentification
+- validation
+- SQL injection
+- accès aux routes
+- exposition d'informations sensibles
+- stockage du mot de passe
+- protection des mutations
+
+NE RÉVÈLE JAMAIS LES SECRETS OU MOTS DE PASSE.
+
+==================================================
+18. PERFORMANCE
+==================================================
+
+Cherche les problèmes évidents :
+
+- gros bundles
+- appels inutiles
+- duplication
+- requêtes DB inutiles
+- images/Data URLs
+- localStorage trop volumineux
+- dépendances lourdes
+
+==================================================
+19. SEO / SITE PUBLIC
+==================================================
+
+Audit :
+
+- title
+- meta description
+- robots
+- sitemap
+- Open Graph
+- responsive
+- pages publiques
+- erreurs 404
+- performances évidentes
+
+==================================================
+20. TABLEAU FINAL
+==================================================
+
+Termine obligatoirement par un tableau :
+
+| Domaine | État | Niveau | Problème | Prochaine action |
+
+Domaines :
+
+Architecture
+Frontend
+Admin
+localStorage
+Backup/Migration
+PostgreSQL
+Drizzle
+Repository
+API
+OpenAPI
+Zod
+Authentification
+Médias
+Tests
+Build
+Git
+Workflows
+Sécurité
+Performance
+SEO
+
+Utilise :
+
+🟢 OK
+🟡 À améliorer
+🟠 Important
+🔴 Bloquant
+
+==================================================
+21. PARCOURS RECOMMANDÉ
+==================================================
+
+À la fin, propose le parcours exact restant, dans l'ordre.
+
+Ne commence aucune nouvelle étape.
+
+Je veux uniquement le RAPPORT GLOBAL.
+
+IMPORTANT :
+Aucune modification de fichier.
+Aucune écriture PostgreSQL.
+Aucune migration.
+Aucun commit.
+Aucun changement frontend.
+Aucun changement auth.
+Aucun changement localStorage.
