@@ -1,0 +1,80 @@
+BLACK FRAME MOBILE — PHASE B1.2
+
+Préparation de l’implémentation de l’authentification sécurisée
+
+Le rapport technique B1.1 est accepté comme base de travail.
+
+J’autorise la préparation de l’implémentation de Clerk et de la sécurisation du backend, mais cette autorisation ne permet pas de publier l’application ni de modifier les données.
+
+ÉTAPE 1 — SAUVEGARDE ET VÉRIFICATIONS
+
+Avant toute modification :
+
+1. Vérifie l’état Git et le commit actuel.
+2. Vérifie que le point de sauvegarde existant "gitsafe-backup" n’est pas modifié.
+3. Crée un checkpoint ou une branche de travail distincte.
+4. Vérifie la documentation officielle actuelle de l’intégration Clerk gérée par Replit.
+5. Vérifie les modifications et fichiers qui seraient générés par l’activation de Clerk.
+
+Ne supprime aucun fichier existant.
+
+ÉTAPE 2 — ACTIVATION DE CLERK
+
+Clerk étant actuellement non configuré, indique-moi si une action manuelle est nécessaire dans Replit.
+
+Si le provisionnement exige une confirmation ou une action sur mon compte, arrête-toi et explique-moi précisément comment procéder.
+
+Ne prétends pas que Clerk est activé tant que son état ne le confirme pas.
+
+ÉTAPE 3 — PRÉPARATION DU BACKEND
+
+Après vérification de la configuration Clerk, prépare un plan d’implémentation couvrant :
+
+- Le middleware Clerk compatible avec Express 5.
+- La vérification de l’identité côté serveur.
+- Le contrôle des droits Admin à partir d’une configuration serveur protégée.
+- Les réponses HTTP 401 et 403.
+- La configuration CORS et les protections CSRF adaptées.
+- La protection des routes de téléphones, médias, paramètres et modifications du taux de change.
+- La création de "GET /api/catalog" avec une réponse publique strictement filtrée.
+- La mise à jour de la spécification OpenAPI et des tests.
+- La compatibilité avec l’architecture et les dépendances existantes.
+
+Ne rajoute pas un deuxième proxy ou middleware Clerk si le flux Replit en configure déjà un.
+
+CONTRAINTES ABSOLUES
+
+- Ne publie rien.
+- Ne modifie aucune donnée PostgreSQL.
+- Ne lance aucune migration ni commande "db push".
+- Ne supprime ni ne réécris le frontend.
+- Ne modifie pas "admin.html" ni les pages publiques pendant cette phase.
+- Ne touche pas au stock dans "localStorage".
+- Ne supprime pas l’ancien mécanisme de connexion.
+- N’affiche aucun secret, mot de passe ou contenu de variable d’environnement.
+- Ne considère jamais "admin_logged" comme une preuve d’authentification.
+- Ne désactive jamais les protections déjà en place sans validation.
+- Ne considère pas un simple utilisateur connecté comme administrateur.
+
+TESTS OBLIGATOIRES
+
+Prépare des tests démontrant :
+
+- "200" pour le health check public.
+- L’accès public au catalogue sans fuite de données internes.
+- "401" sans session valide.
+- "403" pour un utilisateur connecté non autorisé comme Admin.
+- L’accès normal d’un Admin autorisé.
+- Le refus des sessions expirées ou invalides.
+- La protection des opérations de modification.
+- Le maintien du fonctionnement des routes publiques.
+
+FIN DE MISSION
+
+Pour le moment, effectue les vérifications et prépare l’implémentation.
+
+Si l’activation de Clerk nécessite mon intervention, arrête-toi et donne-moi les instructions.
+
+Si le code peut être préparé sans risque, présente d’abord le plan précis des fichiers à modifier et attends mon autorisation avant d’appliquer les modifications.
+
+Aucune publication, aucune migration et aucune modification de données ne sont autorisées.
