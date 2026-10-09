@@ -1,0 +1,518 @@
+BLACK FRAME MOBILE — PHASE P0
+
+Sécurisation backend + séparation Public/Admin + correction du build
+
+Nous continuons le développement de BLACK FRAME MOBILE dans Replit.
+
+IMPORTANT :
+
+- Replit reste l’environnement principal de construction.
+- Ne pas passer à Codespace maintenant.
+- Codespace sera utilisé uniquement pour la finalisation complète, l’audit final, les tests de production et les dernières corrections.
+- Ne jamais supprimer une fonctionnalité existante sans équivalent validé.
+- Ne jamais supprimer les données localStorage existantes.
+- Ne jamais exécuter de DROP, TRUNCATE ou réinitialisation PostgreSQL.
+- Ne jamais utiliser "drizzle-kit push" automatiquement.
+- Faire une sauvegarde Git/restore point avant les modifications.
+- Conserver "gitsafe-backup/main" intact.
+- À chaque étape, vérifier typecheck, tests et build concernés.
+
+---
+
+OBJECTIF
+
+Résoudre en priorité les problèmes P0/P1 identifiés dans le rapport global :
+
+1. Authentification serveur réelle.
+2. Protection serveur des routes API d'administration.
+3. Séparation claire entre site public et Admin dans le build.
+4. Suppression du risque de boucle "/index.html".
+5. Préparation propre au futur raccordement frontend → API.
+6. Ne PAS encore migrer automatiquement les données localStorage vers PostgreSQL.
+7. Ne PAS encore supprimer localStorage.
+8. Ne PAS encore modifier le design fonctionnel existant inutilement.
+
+---
+
+PHASE 1 — POINT DE RESTAURATION
+
+Avant toute modification :
+
+1. Vérifier "git status".
+2. Vérifier le HEAD actuel.
+3. Vérifier "gitsafe-backup/main".
+4. Créer un point de restauration Git dédié à cette phase si nécessaire.
+5. Documenter exactement le commit de départ.
+
+Ne pas supprimer ni modifier "gitsafe-backup/main".
+
+---
+
+PHASE 2 — AUDIT AUTHENTIFICATION ACTUELLE
+
+Inspecter :
+
+- "artifacts/blackframe-admin/public/admin.html"
+- "artifacts/blackframe-admin/src/App.tsx"
+- toutes les fonctions liées à "admin_logged"
+- toutes les routes Express
+- ".replit"
+- variables d'environnement disponibles
+- dépendances existantes
+
+Documenter précisément le fonctionnement actuel avant modification.
+
+NE PAS afficher ou reproduire le mot de passe actuel dans les logs, rapports ou réponses.
+
+---
+
+PHASE 3 — AUTHENTIFICATION SERVEUR
+
+Mettre en place une authentification serveur adaptée à l'architecture actuelle.
+
+Objectif :
+
+Admin Login
+    ↓
+POST /api/auth/login
+    ↓
+validation serveur
+    ↓
+session serveur sécurisée
+    ↓
+cookie HttpOnly + Secure en production
+    ↓
+API protégée
+
+Prévoir au minimum :
+
+- "POST /api/auth/login"
+- "POST /api/auth/logout"
+- "GET /api/auth/me"
+
+Utiliser des variables d'environnement pour les identifiants/secrets.
+
+NE JAMAIS mettre le mot de passe admin dans le JavaScript public.
+
+La session doit :
+
+- être impossible à falsifier simplement avec localStorage ;
+- utiliser un cookie HttpOnly ;
+- avoir une durée d'expiration ;
+- utiliser "SameSite" correctement ;
+- être "Secure" en production ;
+- ne jamais exposer le secret dans les réponses API.
+
+Si une bibliothèque de session existante convient, la réutiliser plutôt que multiplier les dépendances.
+
+---
+
+PHASE 4 — AUTORISATION API
+
+Créer un middleware d'authentification serveur.
+
+Exemple conceptuel :
+
+requireAuth()
+
+Protéger toutes les mutations administratives :
+
+POST   /api/phones
+PATCH  /api/phones/:id
+DELETE /api/phones/:id
+POST   /api/phones/:id/sold
+
+POST   /api/phones/:id/media
+DELETE /api/phones/:id/media/:mediaId
+
+PUT    /api/exchange-rates/current
+
+PUT    /api/settings/:key
+
+Les lectures publiques doivent rester publiques uniquement lorsque cela est réellement nécessaire.
+
+IMPORTANT :
+
+Ne pas exposer publiquement les informations internes/confidentielles comme :
+
+- prix d'achat ;
+- coûts de réparation ;
+- notes internes ;
+- informations administratives.
+
+Préparer une distinction claire entre :
+
+PublicPhone
+AdminPhone
+
+sans casser les modèles PostgreSQL existants.
+
+---
+
+PHASE 5 — CORS ET SÉCURITÉ API
+
+Corriger le CORS actuellement trop permissif.
+
+Ne pas utiliser :
+
+cors()
+
+sans restriction en production.
+
+Préparer une configuration basée sur les origines autorisées via environnement.
+
+Ajouter si compatible avec l'architecture :
+
+- limitation de débit sur login ;
+- protection contre brute force ;
+- validation stricte des entrées ;
+- messages d'erreur génériques ;
+- absence de fuite d'informations PostgreSQL.
+
+Ne pas casser le développement local Replit.
+
+---
+
+PHASE 6 — CORRIGER LA COLLISION PUBLIC / ADMIN
+
+C'est un BLOQUANT PRIORITAIRE.
+
+Actuellement le build produit "index.html" pour l'Admin alors que le site public possède également son propre "public/index.html".
+
+Il faut séparer clairement les entrées.
+
+Architecture cible :
+
+PUBLIC
+/
+├── accueil
+├── catalogue
+├── boutique
+├── about
+└── contact
+
+ADMIN
+/admin
+/admin/login
+/admin/dashboard
+...
+
+Le visiteur arrivant sur :
+
+/
+
+doit obtenir le site BLACK FRAME MOBILE public.
+
+Le visiteur arrivant sur :
+
+/admin
+
+doit obtenir l'application React Admin.
+
+Ne plus utiliser "/index.html" comme mécanisme ambigu entre les deux applications.
+
+---
+
+PHASE 7 — ROUTAGE PRODUCTION
+
+Corriger le fallback actuel :
+
+/* → /index.html
+
+qui provoque le mauvais shell Admin.
+
+Mettre en place une stratégie claire :
+
+/          → Public
+/shop      → Public
+/boutique  → Public
+/about     → Public
+/contact   → Public
+
+/admin/*   → React Admin
+
+Prévoir une vraie réponse 404 pour les routes inconnues.
+
+Vérifier particulièrement :
+
+/
+/admin
+/admin/login
+/admin/dashboard
+/shop.html
+/boutique.html
+/about.html
+/contact.html
+
+Ne pas casser les URLs publiques historiques qui doivent rester compatibles.
+
+---
+
+PHASE 8 — PROTECTION DES PAGES ADMIN
+
+L'accès à "/admin" ne doit plus dépendre uniquement de :
+
+localStorage["admin_logged"]
+
+Le frontend peut éventuellement conserver un état d'interface local, mais l'autorité doit être :
+
+GET /api/auth/me
+
+Si la session est absente :
+
+/admin/*
+    ↓
+/admin/login
+
+IMPORTANT :
+
+Le frontend ne doit jamais être considéré comme la protection réelle.
+
+La protection réelle doit rester côté Express.
+
+---
+
+PHASE 9 — CORRIGER LE RISQUE XSS DU CATALOGUE
+
+Inspecter les pages utilisant :
+
+innerHTML
+
+et notamment les valeurs provenant de :
+
+- modèle ;
+- notes ;
+- URL média ;
+- nom de fichier.
+
+Remplacer progressivement les constructions dangereuses par du DOM sûr ou par une méthode d'échappement contextuellement correcte.
+
+Objectif :
+
+aucune valeur utilisateur ne doit pouvoir injecter du HTML ou du JavaScript.
+
+Tester notamment des valeurs contenant :
+
+<script>alert(1)</script>
+
+et des attributs HTML malveillants.
+
+---
+
+PHASE 10 — OPENAPI / CLIENT
+
+Après stabilisation des routes :
+
+1. Vérifier "lib/api-spec/openapi.yaml".
+2. Régénérer les clients.
+3. Vérifier que le client React correspond exactement aux routes actuelles.
+4. Vérifier notamment :
+   - "legacyId"
+   - "minimumPrice"
+   - "soldDate"
+   - "url"
+   - "filename"
+   - montants décimaux en "string"
+   - dates "YYYY-MM-DD"
+   - médias
+   - settings
+   - PUT exchange rate
+
+Ne pas modifier manuellement les fichiers générés si une modification du contrat OpenAPI permet de corriger le problème à la source.
+
+---
+
+PHASE 11 — NE PAS ENCORE MIGRER LE FRONTEND
+
+À cette phase :
+
+NE PAS faire :
+
+localStorage → PostgreSQL
+
+NE PAS faire :
+
+delete localStorage
+
+NE PAS importer automatiquement les anciennes données.
+
+NE PAS remplacer immédiatement "usePhones()" par l'API.
+
+La migration des données sera une phase séparée avec :
+
+- export préalable ;
+- validation ;
+- mapping legacyId → UUID ;
+- transaction ;
+- gestion des doublons ;
+- import des médias ;
+- vérification ;
+- rollback possible.
+
+---
+
+PHASE 12 — TESTS
+
+Ajouter ou compléter les tests pour :
+
+Auth
+
+- login valide ;
+- login invalide ;
+- session valide ;
+- session expirée ;
+- logout ;
+- accès sans session ;
+- accès avec session.
+
+API
+
+Tester que :
+
+POST /api/phones
+PATCH /api/phones/:id
+DELETE /api/phones/:id
+POST /api/phones/:id/sold
+POST /api/phones/:id/media
+DELETE /api/phones/:id/media/:mediaId
+PUT /api/exchange-rates/current
+PUT /api/settings/:key
+
+retournent "401"/"403" sans authentification.
+
+Tester également le comportement authentifié.
+
+Public
+
+Tester que les lectures publiques nécessaires continuent de fonctionner.
+
+Routing
+
+Tester :
+
+/
+ /admin
+ /admin/login
+ /shop.html
+ /boutique.html
+ /about.html
+ /contact.html
+
+et vérifier qu'il n'existe plus de boucle de redirection.
+
+XSS
+
+Tester les données malveillantes.
+
+---
+
+PHASE 13 — VÉRIFICATIONS FINALES
+
+Exécuter :
+
+pnpm run typecheck
+
+Puis les tests concernés.
+
+Puis :
+
+pnpm --filter @workspace/api-server run typecheck
+
+Puis :
+
+pnpm --filter @workspace/api-server run build
+
+Vérifier :
+
+GET /api/healthz → 200
+
+Vérifier que PostgreSQL contient toujours :
+
+phones           = 0
+phone_media      = 0
+exchange_rates   = 0
+settings         = 0
+
+Aucune donnée métier ne doit être créée pendant cette phase.
+
+Ne pas exécuter de migration SQL.
+
+Ne pas exécuter "drizzle-kit push".
+
+---
+
+PHASE 14 — RAPPORT FINAL
+
+À la fin, fournir un rapport précis contenant :
+
+Git
+
+- commit avant ;
+- commit après ;
+- état de "git status" ;
+- état de "gitsafe-backup/main".
+
+Authentification
+
+- architecture retenue ;
+- routes ;
+- middleware ;
+- cookies ;
+- variables d'environnement ;
+- expiration.
+
+API
+
+- routes protégées ;
+- routes publiques ;
+- réponses 401/403.
+
+Frontend
+
+- séparation Public/Admin ;
+- nouvelles URLs ;
+- comportement de "/".
+
+Sécurité
+
+- CORS ;
+- XSS ;
+- brute force/rate limit si ajouté ;
+- secrets.
+
+OpenAPI
+
+- synchronisation ;
+- génération client ;
+- génération Zod.
+
+PostgreSQL
+
+Confirmer :
+
+phones = 0
+phone_media = 0
+exchange_rates = 0
+settings = 0
+
+Tests
+
+Donner :
+
+tests exécutés
+tests réussis
+tests échoués
+
+IMPORTANT
+
+Si un changement risque de modifier le comportement métier existant, STOPPER cette sous-étape et signaler précisément le conflit avant de continuer.
+
+Ne pas entreprendre la migration localStorage → PostgreSQL dans cette phase.
+
+Ne pas entreprendre le stockage objet des médias dans cette phase.
+
+Ne pas refaire le design graphique.
+
+Ne pas supprimer les pages publiques existantes.
+
+L'objectif de cette phase est uniquement de rendre l'architecture sécurisée, correctement routée et prête pour le raccordement frontend → API.

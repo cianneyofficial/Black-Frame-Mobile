@@ -1,0 +1,40 @@
+BLACK FRAME MOBILE — PHASE B1 : AUDIT ET SÉCURISATION BACKEND
+
+Tu travailles exclusivement sur le projet BLACK FRAME MOBILE existant.
+
+Objectif
+
+Préparer une authentification serveur réelle et protéger les routes Express avant tout raccordement du frontend à PostgreSQL.
+
+Règles impératives
+
+1. Ne supprime aucun fichier et ne réécris pas le projet.
+2. Ne modifie pas le frontend React, les pages publiques ni le localStorage.
+3. Ne lance aucune migration, aucun "drizzle-kit push", "DROP", "TRUNCATE" ou autre opération destructive.
+4. Ne crée, ne modifie et ne supprime aucune donnée PostgreSQL pendant cette phase.
+5. Ne révèle aucun secret, mot de passe ou contenu de variable d’environnement.
+6. Ne désactive pas l’authentification existante avant que la nouvelle solution soit testée et validée.
+7. Fais d’abord un audit du code actuel, puis propose les modifications précises. N’implémente rien sans présenter le plan et les fichiers concernés.
+
+Éléments à examiner
+
+- "artifacts/api-server/src/index.ts" et le point d’entrée Express réel ;
+- toutes les routes sous "artifacts/api-server/src/routes/" ;
+- les dépendances d’authentification et de session déjà disponibles ;
+- la configuration CORS, cookies, secrets et variables d’environnement ;
+- les tests existants et les scripts de lancement ;
+- la protection des routes de téléphones, médias, taux de change et paramètres.
+
+Résultat attendu
+
+Fournis un rapport concis comprenant :
+
+1. Le mécanisme d’authentification serveur recommandé pour ce projet.
+2. Les routes publiques qui doivent rester accessibles, notamment "/api/healthz" et les données publiques strictement nécessaires au catalogue.
+3. Les routes qui doivent exiger une session authentifiée.
+4. La protection contre les requêtes non autorisées, les erreurs CSRF si des cookies de session sont utilisés, les origines CORS non autorisées et les tentatives répétées de connexion.
+5. Les fichiers précis à modifier et les dépendances nécessaires.
+6. Les tests à ajouter : accès sans session refusé, accès authentifié accepté, session expirée refusée, et routes publiques toujours fonctionnelles.
+7. Les risques de régression et la procédure de retour arrière.
+
+Pour cette première étape, effectue uniquement l’audit et la proposition. Aucun changement de code, aucune écriture PostgreSQL et aucune publication.
