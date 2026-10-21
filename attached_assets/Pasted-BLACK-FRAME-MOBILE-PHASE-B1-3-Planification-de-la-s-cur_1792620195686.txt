@@ -1,0 +1,157 @@
+BLACK FRAME MOBILE — PHASE B1.3
+
+Planification de la sécurité backend — AUDIT STRICTEMENT EN LECTURE SEULE
+
+OBJECTIF
+
+Préparer l’architecture de sécurité backend avant toute intégration Clerk.
+
+Décisions validées :
+
+- Backend d’abord : définir les contrôles d’accès et les tests avant l’authentification frontend.
+- Préserver "admin.html" et toutes les pages publiques existantes.
+- Étudier un point d’entrée Clerk séparé, soumis à une autorisation ultérieure.
+
+INTERDICTIONS ABSOLUES
+
+Cette mission est une analyse documentaire en lecture seule.
+
+Ne modifie, ne crée, ne supprime et ne renomme aucun fichier du dépôt.
+Ne provisionne, ne configure et n’active pas Clerk.
+Ne modifie aucune variable d’environnement ni aucun secret.
+Ne te connecte pas à PostgreSQL pour écrire ou modifier des données.
+Ne modifie ni ne nettoie le localStorage.
+N’exécute aucune migration, aucun seed, aucune synchronisation et aucun transfert de données.
+N’exécute aucune commande Git qui modifie les références, les branches, les tags ou l’historique.
+Ne fais aucun commit, push, merge, checkout, reset ou publication.
+N’installe aucune dépendance.
+N’exécute aucun build ou test susceptible de produire ou modifier des fichiers dans le dépôt.
+Ne prétends pas qu’un contrôle ou un test a été exécuté s’il ne l’a pas été.
+
+Tu peux consulter les fichiers et l’état Git en lecture seule, puis présenter tes conclusions directement dans ta réponse. Ne crée même pas de rapport dans le dépôt.
+
+1. CARTOGRAPHIE DU BACKEND
+
+Inspecte le code existant et confirme, à partir des fichiers réellement présents :
+
+- les points d’entrée Express et le montage des routes ;
+- les routes des téléphones, médias, taux de change et paramètres ;
+- les méthodes HTTP, validations, traitements d’erreur et dépôts de données associés ;
+- les champs sensibles accessibles par chaque route ;
+- la configuration CORS et les éventuelles protections existantes ;
+- les tests existants et leurs limites.
+
+Vérifie notamment si les routes suivantes disposent réellement d’une authentification serveur et d’une autorisation par rôle :
+
+- "GET /api/phones"
+- "POST /api/phones"
+- "GET /api/phones/:id"
+- "PATCH /api/phones/:id"
+- "DELETE /api/phones/:id"
+- "POST /api/phones/:id/sold"
+- "GET /api/phones/:id/media"
+- "POST /api/phones/:id/media"
+- "DELETE /api/phones/:id/media/:mediaId"
+- "GET /api/exchange-rates/current"
+- "PUT /api/exchange-rates/current"
+- "GET /api/settings/:key"
+- "PUT /api/settings/:key"
+
+Vérifie si "GET /api/catalog" existe réellement. Ne l’implémente pas.
+
+2. MATRICE D’ACCÈS À PROPOSER
+
+Prépare une matrice avec les colonnes :
+
+- route et méthode ;
+- usage public ou administratif envisagé ;
+- données exposées ou modifiées ;
+- authentification requise ;
+- rôle requis ;
+- réponse attendue en cas de refus ;
+- tests nécessaires.
+
+Principes à étudier :
+
+- Les visiteurs peuvent consulter uniquement les informations strictement nécessaires à l’affichage public des téléphones disponibles.
+- Les coûts d’achat, frais de réparation, prix minimum interne, notes privées et autres données commerciales ne doivent pas être exposés au public.
+- Les créations, modifications, suppressions, marquages comme vendus, écritures de médias et modifications des paramètres ou taux doivent être protégés selon une politique explicitement définie.
+- Une session Clerk valide ne suffit pas, à elle seule, à accorder les droits Admin.
+- Les routes protégées doivent vérifier l’identité côté serveur et les autorisations côté serveur.
+- "admin_logged" dans localStorage ne constitue jamais une preuve d’authentification ou d’autorisation.
+- Ne fais confiance ni à "X-User-Id" ni à un "ownerId" fourni par le client.
+- Distingue une absence de session (401) d’une session valide sans droits suffisants (403), lorsque cela s’applique.
+
+Ne suppose pas qu’une route est publique ou privée sans expliquer le besoin métier et les risques. Signale les décisions qui exigent encore mon accord.
+
+3. PLAN DE TESTS
+
+Propose, sans exécuter ni écrire de tests :
+
+- requête anonyme sur chaque route ;
+- session valide d’un utilisateur non-Admin ;
+- session valide d’un Admin autorisé ;
+- session absente, invalide ou expirée ;
+- champs interdits et tentative de modification de droits ;
+- validation des identifiants et des médias ;
+- contrôle des données sensibles dans les réponses publiques ;
+- contrôle des erreurs et des accès non autorisés ;
+- non-régression des pages et fonctions existantes ;
+- tests isolés utilisant une base de test, jamais les données de production.
+
+Pour chaque scénario, précise le résultat HTTP attendu et les assertions essentielles.
+
+4. STRATÉGIE CLERK — SANS INTÉGRATION
+
+Décris une stratégie possible, sans appeler d’Agent de provisionnement ni ajouter de SDK :
+
+- authentification vérifiée par le backend ;
+- middleware d’authentification et middleware d’autorisation distincts ;
+- définition explicite de la liste ou configuration des administrateurs, dont le mécanisme reste à valider ;
+- gestion des sessions, cookies, CSRF si pertinent et CORS selon l’origine réelle de l’application ;
+- protection des secrets ;
+- comportement lorsque Clerk est indisponible ou non configuré.
+
+Ne choisis pas arbitrairement une méthode d’administration et ne crée aucun compte.
+
+5. FRONTEND ET DONNÉES
+
+Confirme les frontières entre :
+
+- les pages publiques et leur localStorage ;
+- "admin.html" et son mécanisme actuel de connexion ;
+- le backend et PostgreSQL ;
+- un éventuel futur point d’entrée Clerk séparé.
+
+N’introduis aucune synchronisation. Ne change aucune source de vérité. Signale explicitement les divergences existantes et les risques de régression.
+
+6. ÉTAT GIT ET INTÉGRITÉ
+
+Lis l’état Git sans modifier les références. Rapporte :
+
+- branche et commit courant ;
+- état des modifications suivies et non suivies ;
+- différences éventuellement visibles par rapport aux références existantes, sans les déplacer.
+
+N’effectue aucune opération de réparation Git.
+
+7. FORMAT DU RAPPORT FINAL
+
+Fournis :
+
+1. Verdict de préparation : prêt à planifier, points bloquants ou informations manquantes.
+2. Cartographie vérifiée avec chemins de fichiers précis.
+3. Matrice d’accès proposée.
+4. Plan de tests avec résultats attendus.
+5. Architecture Clerk proposée et décisions en attente.
+6. Risques de non-régression et mesures de protection.
+7. État Git observé.
+8. Liste exacte des actions non effectuées.
+
+Sépare clairement les faits vérifiés, les recommandations et les hypothèses. Cite les fichiers réellement consultés. Ne déclare aucun test réussi, aucune intégration terminée ni aucune sécurité acquise sans preuve.
+
+CRITÈRE DE FIN
+
+Termine par une liste courte des décisions qui nécessitent mon approbation avant toute modification de code.
+
+AUCUNE MODIFICATION. AUCUN PROVISIONNEMENT CLERK. AUCUNE ÉCRITURE EN BASE. AUCUNE MODIFICATION DU LOCALSTORAGE. AUCUN CHANGEMENT DE RÉFÉRENCE GIT. AUCUNE PUBLICATION.
