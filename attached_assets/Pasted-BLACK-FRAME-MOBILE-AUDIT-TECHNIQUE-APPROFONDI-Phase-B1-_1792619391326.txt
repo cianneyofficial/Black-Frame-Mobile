@@ -1,0 +1,299 @@
+BLACK FRAME MOBILE — AUDIT TECHNIQUE APPROFONDI
+
+Phase B1.2 — Lecture seule, avant toute intégration Clerk
+
+1. OBJECTIF
+
+Effectuer un audit technique supplémentaire du dépôt BLACK FRAME MOBILE avant toute intégration de Clerk Auth géré par Replit.
+
+Le résultat attendu est un rapport technique vérifiable, fondé sur le code réellement présent dans le dépôt, les tests existants, les configurations et l’état Git actuel.
+
+Cette mission est exclusivement une mission d’inspection. Aucune modification n’est autorisée.
+
+2. ÉTAT DE RÉFÉRENCE
+
+Branche de travail attendue :
+"phase-b1-2-clerk-auth-prep"
+
+Commit initial connu :
+"f4c80f20cda39e1d11c7b546ae3d2ff53bf895e2"
+
+Commit du document B1.2 précédemment signalé :
+"180f9869b418ef1909155fc59de4ad0a0c9b6d32"
+
+Références précédemment signalées :
+
+- "main" : "f4c80f20cda39e1d11c7b546ae3d2ff53bf895e2"
+- "phase-b1-2-clerk-auth-prep" : "180f9869b418ef1909155fc59de4ad0a0c9b6d32"
+- "gitsafe-backup/main" : "180f9869b418ef1909155fc59de4ad0a0c9b6d32"
+
+Ces valeurs sont des références historiques à vérifier, pas des valeurs à rétablir automatiquement.
+
+3. INTERDICTIONS ABSOLUES
+
+Pendant toute cette mission :
+
+1. Ne modifie, ne crée, ne supprime et ne renomme aucun fichier.
+2. Ne modifie aucune donnée, notamment dans PostgreSQL ou "localStorage".
+3. Ne lance aucune migration ni commande d’écriture sur la base de données.
+4. Ne provisionne pas Clerk et ne lance aucune intégration.
+5. N’installe, ne désinstalle et ne mets à jour aucune dépendance.
+6. Ne lance aucun formatage automatique, correctif automatique ou générateur de code.
+7. Ne modifie aucune branche, aucun tag, aucun commit ni aucune référence Git.
+8. Ne lance aucun "git push", "git reset", "git checkout", "git switch", "git branch", "git tag", "git commit", "git merge", "git rebase" ou commande équivalente modifiant l’état Git.
+9. Ne publie, ne déploie et ne redémarre aucun service.
+10. Ne révèle aucun secret, jeton, mot de passe, cookie, clé API ni valeur sensible de variable d’environnement.
+11. Ne considère jamais "admin_logged" comme une preuve d’authentification serveur.
+12. Ne prétends pas qu’un test a réussi s’il n’a pas réellement été exécuté.
+
+Si une vérification risque d’écrire dans le dépôt, dans une base de données ou dans un service, ne l’exécute pas. Explique plutôt pourquoi elle nécessite une étape séparée.
+
+4. ÉTAPE 1 — ÉTAT GIT ET INTÉGRITÉ
+
+Effectue uniquement des vérifications en lecture seule.
+
+Vérifie et rapporte :
+
+- la branche courante ;
+- le commit HEAD ;
+- l’état de l’arbre de travail ;
+- les différences entre HEAD, "main" et "gitsafe-backup/main" ;
+- le parent du commit courant ;
+- les fichiers inclus dans les commits concernés ;
+- l’état des fichiers suivis et les éventuels fichiers non suivis ;
+- les changements éventuels par rapport au dernier rapport.
+
+Utilise uniquement des commandes Git de consultation.
+
+Ne déplace aucune référence, même si une divergence est détectée.
+
+Si une référence ne correspond pas à l’état précédemment signalé, rapporte l’écart et arrête toute tentative de réparation.
+
+5. ÉTAPE 2 — CARTOGRAPHIE DU PROJET
+
+Inspecte les fichiers réellement présents, notamment :
+
+- "artifacts/api-server/src/app.ts"
+- "artifacts/api-server/src/routes/"
+- "artifacts/api-server/package.json"
+- "artifacts/blackframe-admin/src/main.tsx"
+- "artifacts/blackframe-admin/src/App.tsx"
+- "artifacts/blackframe-admin/package.json"
+- "artifacts/blackframe-admin/public/admin.html"
+- "public/index.html"
+- "public/shop.html"
+- "public/boutique.html"
+- "lib/api-spec/openapi.yaml"
+- "lib/db/"
+- les fichiers de tests et les scripts du monorepo.
+
+Ne suppose pas que tous ces chemins existent : vérifie-les.
+
+Identifie :
+
+- les points d’entrée frontend et backend ;
+- les serveurs et ports déclarés ;
+- les scripts de démarrage et de test ;
+- le routage public et administratif ;
+- les éventuelles collisions entre chemins frontend, API et réécritures de routes ;
+- les dépendances et versions utiles à une future intégration Clerk.
+
+Ne copie pas de contenu sensible dans le rapport.
+
+6. ÉTAPE 3 — AUDIT DES ROUTES API
+
+Énumère toutes les routes Express réellement enregistrées, avec leur méthode HTTP, leur chemin et leur fichier d’implémentation.
+
+Pour chacune, indique :
+
+- son comportement actuel observé dans le code ;
+- les données lues ou modifiées ;
+- la présence ou l’absence d’authentification serveur ;
+- les contrôles d’autorisation existants ;
+- les risques d’accès non autorisé ;
+- le niveau d’accès recommandé pour une future intégration.
+
+Examine particulièrement :
+
+- "/api/healthz" ;
+- les routes de téléphones ;
+- les routes de médias ;
+- les routes de vente ;
+- les taux de change ;
+- les paramètres ;
+- toute route supplémentaire découverte.
+
+Distingue explicitement :
+
+1. l’état actuel vérifié ;
+2. la recommandation future ;
+3. les éléments non vérifiables sans test.
+
+Vérifie si les routes sont effectivement protégées par des middlewares, et pas seulement par l’interface frontend.
+
+7. ÉTAPE 4 — AUTHENTIFICATION ET SÉCURITÉ
+
+Vérifie dans le code :
+
+- la configuration CORS ;
+- les middlewares Express et leur ordre ;
+- les éventuels mécanismes de session ou cookies ;
+- les protections contre les accès non authentifiés ;
+- les contrôles de rôle administrateur ;
+- la confiance éventuelle accordée aux en-têtes ou paramètres fournis par le client ;
+- la validation des entrées ;
+- la gestion des erreurs ;
+- les méthodes HTTP pouvant modifier les données ;
+- les éventuels risques liés aux fichiers ou médias.
+
+Confirme si Clerk est réellement absent des dépendances et du code, ou s’il existe déjà des éléments partiels.
+
+Ne consulte pas, ne copie pas et ne révèle pas les secrets de l’environnement.
+
+Pour chaque problème, indique le fichier et le symbole ou la section de code concernée, sans modifier quoi que ce soit.
+
+8. ÉTAPE 5 — INVENTAIRE ET PERSISTANCE DES DONNÉES
+
+Vérifie les usages du navigateur :
+
+- "blackframe_phones" ;
+- "blackframe_rate" ;
+- "admin_logged".
+
+Recherche leurs lectures, leurs écritures, leurs suppressions et leurs effets sur l’interface publique.
+
+Identifie séparément :
+
+- les données du navigateur ;
+- les repositories et modèles PostgreSQL ;
+- les routes qui écrivent dans la base ;
+- les différences éventuelles entre le stock affiché et les données du backend.
+
+N’ouvre pas de session utilisateur, ne modifie pas "localStorage", ne déclenche aucune opération d’écriture et n’exécute aucune migration.
+
+Ne déclare pas que les deux sources sont synchronisées sans preuve vérifiable.
+
+9. ÉTAPE 6 — TESTS EXISTANTS ET COUVERTURE
+
+Inspecte les scripts et les fichiers de tests existants.
+
+Rapporte :
+
+- les commandes de test disponibles ;
+- les tests couvrant les routes API ;
+- les tests couvrant les permissions ;
+- les tests concernant les données ;
+- les tests d’intégration PostgreSQL ;
+- les tests frontend ;
+- les tests d’authentification, s’ils existent.
+
+N’exécute que les vérifications explicitement identifiées comme non destructives et sans écriture dans le dépôt, la base de données ou un service externe.
+
+Si l’innocuité d’une commande n’est pas certaine, ne l’exécute pas : explique la limite.
+
+Ne génère aucun rapport, fichier de couverture ou cache dans le dépôt.
+
+Ne supprime aucun test et ne modifie aucune configuration pour faire passer un test.
+
+10. ÉTAPE 7 — PLAN DE TESTS POUR CLERK
+
+Sans installer Clerk ni créer de code, prépare un plan de tests couvrant au minimum :
+
+A. Visiteur sans session :
+
+- accès public à la santé et au futur catalogue ;
+- refus des opérations administratives avec HTTP 401.
+
+B. Utilisateur connecté sans rôle Admin :
+
+- refus des opérations administratives avec HTTP 403 ;
+- impossibilité d’obtenir des privilèges en modifiant le navigateur.
+
+C. Administrateur autorisé :
+
+- contrôle serveur de l’identité Clerk ;
+- accès uniquement aux opérations autorisées.
+
+D. Sessions :
+
+- session absente, invalide ou expirée ;
+- appels directs à l’API ;
+- déconnexion et révocation de session.
+
+E. Données :
+
+- conservation du stock et du taux ;
+- absence de migration implicite ;
+- absence de fuite de données internes vers le catalogue public.
+
+F. Non-régression :
+
+- pages publiques accessibles sans connexion ;
+- fonctionnement du tableau de bord ;
+- routes, médias, ventes et taux ;
+- comportement après actualisation et redémarrage.
+
+G. CORS, cookies, CSRF et méthodes mutantes :
+
+- origines autorisées ;
+- protection des opérations d’écriture ;
+- comportement des cookies de session selon l’architecture finalement retenue.
+
+Pour chaque test, précise le prérequis, l’action, le résultat attendu et le moyen de preuve.
+
+11. ÉTAPE 8 — PLAN D’INTÉGRATION SANS MODIFICATION
+
+Présente un tableau contenant :
+
+- priorité ;
+- fichier ou zone concernée ;
+- changement envisagé ;
+- justification ;
+- risques ;
+- dépendances ;
+- test de validation ;
+- autorisation nécessaire.
+
+Sépare clairement :
+
+- l’activation gérée de Clerk par Replit ;
+- les modifications du backend ;
+- la création d’un contrôle Admin explicite ;
+- le futur parcours frontend Clerk ;
+- la projection publique du catalogue ;
+- les contrats OpenAPI et les clients générés ;
+- les tests de sécurité ;
+- toute migration de données, qui doit rester hors périmètre jusqu’à une autorisation distincte.
+
+Ne présente pas comme déjà réalisé un changement qui est seulement planifié.
+
+12. FORMAT DU RAPPORT FINAL
+
+Fournis un rapport en français structuré comme suit :
+
+1. Verdict général : prêt pour la prochaine étape ou bloqué, avec justification.
+2. État Git actuel et écarts par rapport au rapport précédent.
+3. Cartographie du projet réellement observée.
+4. Tableau complet des routes API.
+5. Constats de sécurité classés par gravité.
+6. État des données et des sources de persistance.
+7. Tests exécutés, résultats exacts et limites.
+8. Plan de tests Clerk.
+9. Plan d’intégration avec les fichiers concernés.
+10. Risques résiduels et décisions nécessaires.
+11. Liste explicite des opérations qui n’ont pas été effectuées.
+
+Associe chaque constat important à un fichier, une route, une commande de lecture seule ou un test réellement exécuté. Distingue les faits observés des hypothèses.
+
+13. ARRÊT OBLIGATOIRE
+
+À la fin de l’audit :
+
+- ne modifie rien ;
+- ne provisionne pas Clerk ;
+- n’installe rien ;
+- ne touche pas à PostgreSQL ni au "localStorage" ;
+- ne déplace aucune référence Git ;
+- ne publie rien.
+
+Présente uniquement le rapport et attends mon autorisation explicite avant toute action supplémentaire.
