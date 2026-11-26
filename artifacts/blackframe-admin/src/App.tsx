@@ -21,11 +21,48 @@ import { Button } from "@/components/ui/button";
 import { DataBackupPanel } from "@/components/DataBackupPanel";
 
 // ── Auth guard — runs before first render ─────────────────────────────────────
-const isLoggedIn = localStorage.getItem("admin_logged") === "true";
-if (!isLoggedIn) {
+const normalizedPathname = window.location.pathname.replace(/\/+$/, "");
+const isAdminLoginPath = normalizedPathname.endsWith("/admin-login");
+const isLoggedIn = isAdminLoginPath
+  ? false
+  : localStorage.getItem("admin_logged") === "true";
+if (!isAdminLoginPath && !isLoggedIn) {
   window.location.replace("/index.html");
-} else if (window.location.pathname === "/" || window.location.pathname === "") {
+} else if (
+  !isAdminLoginPath &&
+  (window.location.pathname === "/" || window.location.pathname === "")
+) {
   window.location.replace("/dashboard.html");
+}
+
+function AdminLoginPreparation() {
+  return (
+    <main className="min-h-[100dvh] bg-background px-5 py-12 text-foreground">
+      <section
+        aria-labelledby="admin-login-title"
+        className="mx-auto flex min-h-[70dvh] max-w-lg flex-col justify-center"
+      >
+        <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-primary">
+          BLACK FRAME MOBILE
+        </p>
+        <h1 id="admin-login-title" className="text-3xl font-black tracking-tight">
+          Connexion Admin — préparation
+        </h1>
+        <div
+          role="status"
+          className="mt-6 rounded-xl border border-white/10 bg-white/5 p-5 text-sm leading-6 text-muted-foreground"
+        >
+          <p className="font-semibold text-foreground">
+            L’authentification Clerk n’est pas encore configurée.
+          </p>
+          <p className="mt-2">
+            Cette page ne vous connecte pas et n’accorde aucun accès Admin. Le
+            parcours Clerk sera configuré dans une phase ultérieure.
+          </p>
+        </div>
+      </section>
+    </main>
+  );
 }
 
 function AdminApp() {
@@ -225,6 +262,10 @@ function AdminApp() {
 }
 
 function App() {
+  if (isAdminLoginPath) {
+    return <AdminLoginPreparation />;
+  }
+
   return (
     <CurrencyProvider>
       <AdminApp />
