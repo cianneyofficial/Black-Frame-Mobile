@@ -20,14 +20,24 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdminAccessResponse,
   BadRequestResponse,
+  ConflictResponse,
   ExchangeRate,
+  ExchangeRateInput,
+  ForbiddenResponse,
   HealthStatus,
+  InternalServerErrorResponse,
   MarkSoldInput,
   NotFoundResponse,
   Phone,
   PhoneInput,
-  PhoneUpdate
+  PhoneMedia,
+  PhoneMediaInput,
+  PhoneUpdate,
+  Setting,
+  SettingInput,
+  UnauthorizedResponse
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -91,7 +101,7 @@ export const getHealthCheckQueryKey = () => {
     }
 
 
-export const getHealthCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getHealthCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<InternalServerErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -110,14 +120,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type HealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthCheck>>>
-export type HealthCheckQueryError = ErrorType<unknown>
+export type HealthCheckQueryError = ErrorType<InternalServerErrorResponse>
 
 
 /**
  * @summary Health check
  */
 
-export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<InternalServerErrorResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -128,6 +138,91 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+
+
+export const getCheckAdminAccessUrl = () => {
+
+
+
+
+  return `/api/admin/access`
+}
+
+/**
+ * Returns success only when the verified Clerk session is in the server allowlist.
+ * @summary Check Admin authorization
+ */
+export const checkAdminAccess = async ( options?: RequestInit): Promise<AdminAccessResponse> => {
+
+  return customFetch<AdminAccessResponse>(getCheckAdminAccessUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCheckAdminAccessQueryKey = () => {
+    return [
+    `/api/admin/access`
+    ] as const;
+    }
+
+
+export const getCheckAdminAccessQueryOptions = <TData = Awaited<ReturnType<typeof checkAdminAccess>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | InternalServerErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof checkAdminAccess>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCheckAdminAccessQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof checkAdminAccess>>> = ({ signal }) => checkAdminAccess({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof checkAdminAccess>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type CheckAdminAccessQueryResult = NonNullable<Awaited<ReturnType<typeof checkAdminAccess>>>
+export type CheckAdminAccessQueryError = ErrorType<UnauthorizedResponse | ForbiddenResponse | InternalServerErrorResponse>
+
+
+/**
+ * @summary Check Admin authorization
+ */
+
+export function useCheckAdminAccess<TData = Awaited<ReturnType<typeof checkAdminAccess>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | InternalServerErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof checkAdminAccess>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getCheckAdminAccessQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getListPhonesUrl = () => {
 
 
@@ -137,7 +232,7 @@ export const getListPhonesUrl = () => {
 }
 
 /**
- * Returns phones from the future database-backed inventory.
+ * Returns phones in the database-backed inventory.
  * @summary List phones
  */
 export const listPhones = async ( options?: RequestInit): Promise<Phone[]> => {
@@ -162,7 +257,7 @@ export const getListPhonesQueryKey = () => {
     }
 
 
-export const getListPhonesQueryOptions = <TData = Awaited<ReturnType<typeof listPhones>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPhones>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListPhonesQueryOptions = <TData = Awaited<ReturnType<typeof listPhones>>, TError = ErrorType<InternalServerErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPhones>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -181,14 +276,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListPhonesQueryResult = NonNullable<Awaited<ReturnType<typeof listPhones>>>
-export type ListPhonesQueryError = ErrorType<unknown>
+export type ListPhonesQueryError = ErrorType<InternalServerErrorResponse>
 
 
 /**
  * @summary List phones
  */
 
-export function useListPhones<TData = Awaited<ReturnType<typeof listPhones>>, TError = ErrorType<unknown>>(
+export function useListPhones<TData = Awaited<ReturnType<typeof listPhones>>, TError = ErrorType<InternalServerErrorResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPhones>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -199,6 +294,13 @@ export function useListPhones<TData = Awaited<ReturnType<typeof listPhones>>, TE
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+
+
 export const getCreatePhoneUrl = () => {
 
 
@@ -224,7 +326,7 @@ export const createPhone = async (phoneInput: PhoneInput, options?: RequestInit)
 
 
 
-export const getCreatePhoneMutationOptions = <TError = ErrorType<BadRequestResponse>,
+export const getCreatePhoneMutationOptions = <TError = ErrorType<BadRequestResponse | ConflictResponse | InternalServerErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPhone>>, TError,{data: BodyType<PhoneInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createPhone>>, TError,{data: BodyType<PhoneInput>}, TContext> => {
 
@@ -253,12 +355,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreatePhoneMutationResult = NonNullable<Awaited<ReturnType<typeof createPhone>>>
     export type CreatePhoneMutationBody = BodyType<PhoneInput>
-    export type CreatePhoneMutationError = ErrorType<BadRequestResponse>
+    export type CreatePhoneMutationError = ErrorType<BadRequestResponse | ConflictResponse | InternalServerErrorResponse>
 
     /**
  * @summary Create a phone
  */
-export const useCreatePhone = <TError = ErrorType<BadRequestResponse>,
+export const useCreatePhone = <TError = ErrorType<BadRequestResponse | ConflictResponse | InternalServerErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPhone>>, TError,{data: BodyType<PhoneInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof createPhone>>,
@@ -302,7 +404,7 @@ export const getGetPhoneQueryKey = (id: string,) => {
     }
 
 
-export const getGetPhoneQueryOptions = <TData = Awaited<ReturnType<typeof getPhone>>, TError = ErrorType<NotFoundResponse>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPhone>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetPhoneQueryOptions = <TData = Awaited<ReturnType<typeof getPhone>>, TError = ErrorType<NotFoundResponse | InternalServerErrorResponse>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPhone>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -321,14 +423,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetPhoneQueryResult = NonNullable<Awaited<ReturnType<typeof getPhone>>>
-export type GetPhoneQueryError = ErrorType<NotFoundResponse>
+export type GetPhoneQueryError = ErrorType<NotFoundResponse | InternalServerErrorResponse>
 
 
 /**
  * @summary Get a phone
  */
 
-export function useGetPhone<TData = Awaited<ReturnType<typeof getPhone>>, TError = ErrorType<NotFoundResponse>>(
+export function useGetPhone<TData = Awaited<ReturnType<typeof getPhone>>, TError = ErrorType<NotFoundResponse | InternalServerErrorResponse>>(
  id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPhone>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -339,6 +441,13 @@ export function useGetPhone<TData = Awaited<ReturnType<typeof getPhone>>, TError
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+
+
 export const getUpdatePhoneUrl = (id: string,) => {
 
 
@@ -365,7 +474,7 @@ export const updatePhone = async (id: string,
 
 
 
-export const getUpdatePhoneMutationOptions = <TError = ErrorType<BadRequestResponse | NotFoundResponse>,
+export const getUpdatePhoneMutationOptions = <TError = ErrorType<BadRequestResponse | NotFoundResponse | ConflictResponse | InternalServerErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePhone>>, TError,{id: string;data: BodyType<PhoneUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updatePhone>>, TError,{id: string;data: BodyType<PhoneUpdate>}, TContext> => {
 
@@ -394,12 +503,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type UpdatePhoneMutationResult = NonNullable<Awaited<ReturnType<typeof updatePhone>>>
     export type UpdatePhoneMutationBody = BodyType<PhoneUpdate>
-    export type UpdatePhoneMutationError = ErrorType<BadRequestResponse | NotFoundResponse>
+    export type UpdatePhoneMutationError = ErrorType<BadRequestResponse | NotFoundResponse | ConflictResponse | InternalServerErrorResponse>
 
     /**
  * @summary Update a phone
  */
-export const useUpdatePhone = <TError = ErrorType<BadRequestResponse | NotFoundResponse>,
+export const useUpdatePhone = <TError = ErrorType<BadRequestResponse | NotFoundResponse | ConflictResponse | InternalServerErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updatePhone>>, TError,{id: string;data: BodyType<PhoneUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof updatePhone>>,
@@ -435,7 +544,7 @@ export const deletePhone = async (id: string, options?: RequestInit): Promise<vo
 
 
 
-export const getDeletePhoneMutationOptions = <TError = ErrorType<NotFoundResponse>,
+export const getDeletePhoneMutationOptions = <TError = ErrorType<NotFoundResponse | InternalServerErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePhone>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deletePhone>>, TError,{id: string}, TContext> => {
 
@@ -464,12 +573,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type DeletePhoneMutationResult = NonNullable<Awaited<ReturnType<typeof deletePhone>>>
 
-    export type DeletePhoneMutationError = ErrorType<NotFoundResponse>
+    export type DeletePhoneMutationError = ErrorType<NotFoundResponse | InternalServerErrorResponse>
 
     /**
  * @summary Delete a phone
  */
-export const useDeletePhone = <TError = ErrorType<NotFoundResponse>,
+export const useDeletePhone = <TError = ErrorType<NotFoundResponse | InternalServerErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePhone>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof deletePhone>>,
@@ -506,7 +615,7 @@ export const markPhoneSold = async (id: string,
 
 
 
-export const getMarkPhoneSoldMutationOptions = <TError = ErrorType<NotFoundResponse>,
+export const getMarkPhoneSoldMutationOptions = <TError = ErrorType<NotFoundResponse | ConflictResponse | InternalServerErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markPhoneSold>>, TError,{id: string;data?: BodyType<MarkSoldInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof markPhoneSold>>, TError,{id: string;data?: BodyType<MarkSoldInput>}, TContext> => {
 
@@ -535,12 +644,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type MarkPhoneSoldMutationResult = NonNullable<Awaited<ReturnType<typeof markPhoneSold>>>
     export type MarkPhoneSoldMutationBody = BodyType<MarkSoldInput> | undefined
-    export type MarkPhoneSoldMutationError = ErrorType<NotFoundResponse>
+    export type MarkPhoneSoldMutationError = ErrorType<NotFoundResponse | ConflictResponse | InternalServerErrorResponse>
 
     /**
  * @summary Mark a phone as sold
  */
-export const useMarkPhoneSold = <TError = ErrorType<NotFoundResponse>,
+export const useMarkPhoneSold = <TError = ErrorType<NotFoundResponse | ConflictResponse | InternalServerErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markPhoneSold>>, TError,{id: string;data?: BodyType<MarkSoldInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof markPhoneSold>>,
@@ -584,7 +693,7 @@ export const getGetCurrentExchangeRateQueryKey = () => {
     }
 
 
-export const getGetCurrentExchangeRateQueryOptions = <TData = Awaited<ReturnType<typeof getCurrentExchangeRate>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCurrentExchangeRate>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetCurrentExchangeRateQueryOptions = <TData = Awaited<ReturnType<typeof getCurrentExchangeRate>>, TError = ErrorType<NotFoundResponse | InternalServerErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCurrentExchangeRate>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -603,14 +712,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetCurrentExchangeRateQueryResult = NonNullable<Awaited<ReturnType<typeof getCurrentExchangeRate>>>
-export type GetCurrentExchangeRateQueryError = ErrorType<unknown>
+export type GetCurrentExchangeRateQueryError = ErrorType<NotFoundResponse | InternalServerErrorResponse>
 
 
 /**
  * @summary Get the current exchange rate
  */
 
-export function useGetCurrentExchangeRate<TData = Awaited<ReturnType<typeof getCurrentExchangeRate>>, TError = ErrorType<unknown>>(
+export function useGetCurrentExchangeRate<TData = Awaited<ReturnType<typeof getCurrentExchangeRate>>, TError = ErrorType<NotFoundResponse | InternalServerErrorResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCurrentExchangeRate>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -627,4 +736,442 @@ export function useGetCurrentExchangeRate<TData = Awaited<ReturnType<typeof getC
 
 
 
+
+export const getPutCurrentExchangeRateUrl = () => {
+
+
+
+
+  return `/api/exchange-rates/current`
+}
+
+/**
+ * @summary Set the current exchange rate
+ */
+export const putCurrentExchangeRate = async (exchangeRateInput: ExchangeRateInput, options?: RequestInit): Promise<ExchangeRate> => {
+
+  return customFetch<ExchangeRate>(getPutCurrentExchangeRateUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(exchangeRateInput)
+  }
+);}
+
+
+
+
+export const getPutCurrentExchangeRateMutationOptions = <TError = ErrorType<BadRequestResponse | ConflictResponse | InternalServerErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putCurrentExchangeRate>>, TError,{data: BodyType<ExchangeRateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof putCurrentExchangeRate>>, TError,{data: BodyType<ExchangeRateInput>}, TContext> => {
+
+const mutationKey = ['putCurrentExchangeRate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putCurrentExchangeRate>>, {data: BodyType<ExchangeRateInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  putCurrentExchangeRate(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutCurrentExchangeRateMutationResult = NonNullable<Awaited<ReturnType<typeof putCurrentExchangeRate>>>
+    export type PutCurrentExchangeRateMutationBody = BodyType<ExchangeRateInput>
+    export type PutCurrentExchangeRateMutationError = ErrorType<BadRequestResponse | ConflictResponse | InternalServerErrorResponse>
+
+    /**
+ * @summary Set the current exchange rate
+ */
+export const usePutCurrentExchangeRate = <TError = ErrorType<BadRequestResponse | ConflictResponse | InternalServerErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putCurrentExchangeRate>>, TError,{data: BodyType<ExchangeRateInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof putCurrentExchangeRate>>,
+        TError,
+        {data: BodyType<ExchangeRateInput>},
+        TContext
+      > => {
+      return useMutation(getPutCurrentExchangeRateMutationOptions(options));
+    }
+
+export const getListPhoneMediaUrl = (id: string,) => {
+
+
+
+
+  return `/api/phones/${id}/media`
+}
+
+/**
+ * @summary List media for a phone
+ */
+export const listPhoneMedia = async (id: string, options?: RequestInit): Promise<PhoneMedia[]> => {
+
+  return customFetch<PhoneMedia[]>(getListPhoneMediaUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPhoneMediaQueryKey = (id: string,) => {
+    return [
+    `/api/phones/${id}/media`
+    ] as const;
+    }
+
+
+export const getListPhoneMediaQueryOptions = <TData = Awaited<ReturnType<typeof listPhoneMedia>>, TError = ErrorType<NotFoundResponse | InternalServerErrorResponse>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPhoneMedia>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPhoneMediaQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPhoneMedia>>> = ({ signal }) => listPhoneMedia(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPhoneMedia>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPhoneMediaQueryResult = NonNullable<Awaited<ReturnType<typeof listPhoneMedia>>>
+export type ListPhoneMediaQueryError = ErrorType<NotFoundResponse | InternalServerErrorResponse>
+
+
+/**
+ * @summary List media for a phone
+ */
+
+export function useListPhoneMedia<TData = Awaited<ReturnType<typeof listPhoneMedia>>, TError = ErrorType<NotFoundResponse | InternalServerErrorResponse>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPhoneMedia>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPhoneMediaQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreatePhoneMediaUrl = (id: string,) => {
+
+
+
+
+  return `/api/phones/${id}/media`
+}
+
+/**
+ * @summary Add media to a phone
+ */
+export const createPhoneMedia = async (id: string,
+    phoneMediaInput: PhoneMediaInput, options?: RequestInit): Promise<PhoneMedia> => {
+
+  return customFetch<PhoneMedia>(getCreatePhoneMediaUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(phoneMediaInput)
+  }
+);}
+
+
+
+
+export const getCreatePhoneMediaMutationOptions = <TError = ErrorType<BadRequestResponse | NotFoundResponse | ConflictResponse | InternalServerErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPhoneMedia>>, TError,{id: string;data: BodyType<PhoneMediaInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPhoneMedia>>, TError,{id: string;data: BodyType<PhoneMediaInput>}, TContext> => {
+
+const mutationKey = ['createPhoneMedia'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPhoneMedia>>, {id: string;data: BodyType<PhoneMediaInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  createPhoneMedia(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePhoneMediaMutationResult = NonNullable<Awaited<ReturnType<typeof createPhoneMedia>>>
+    export type CreatePhoneMediaMutationBody = BodyType<PhoneMediaInput>
+    export type CreatePhoneMediaMutationError = ErrorType<BadRequestResponse | NotFoundResponse | ConflictResponse | InternalServerErrorResponse>
+
+    /**
+ * @summary Add media to a phone
+ */
+export const useCreatePhoneMedia = <TError = ErrorType<BadRequestResponse | NotFoundResponse | ConflictResponse | InternalServerErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPhoneMedia>>, TError,{id: string;data: BodyType<PhoneMediaInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createPhoneMedia>>,
+        TError,
+        {id: string;data: BodyType<PhoneMediaInput>},
+        TContext
+      > => {
+      return useMutation(getCreatePhoneMediaMutationOptions(options));
+    }
+
+export const getDeletePhoneMediaUrl = (id: string,
+    mediaId: string,) => {
+
+
+
+
+  return `/api/phones/${id}/media/${mediaId}`
+}
+
+/**
+ * @summary Delete phone media
+ */
+export const deletePhoneMedia = async (id: string,
+    mediaId: string, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeletePhoneMediaUrl(id,mediaId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeletePhoneMediaMutationOptions = <TError = ErrorType<NotFoundResponse | ConflictResponse | InternalServerErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePhoneMedia>>, TError,{id: string;mediaId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deletePhoneMedia>>, TError,{id: string;mediaId: string}, TContext> => {
+
+const mutationKey = ['deletePhoneMedia'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletePhoneMedia>>, {id: string;mediaId: string}> = (props) => {
+          const {id,mediaId} = props ?? {};
+
+          return  deletePhoneMedia(id,mediaId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeletePhoneMediaMutationResult = NonNullable<Awaited<ReturnType<typeof deletePhoneMedia>>>
+
+    export type DeletePhoneMediaMutationError = ErrorType<NotFoundResponse | ConflictResponse | InternalServerErrorResponse>
+
+    /**
+ * @summary Delete phone media
+ */
+export const useDeletePhoneMedia = <TError = ErrorType<NotFoundResponse | ConflictResponse | InternalServerErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePhoneMedia>>, TError,{id: string;mediaId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deletePhoneMedia>>,
+        TError,
+        {id: string;mediaId: string},
+        TContext
+      > => {
+      return useMutation(getDeletePhoneMediaMutationOptions(options));
+    }
+
+export const getGetSettingUrl = (key: string,) => {
+
+
+
+
+  return `/api/settings/${key}`
+}
+
+/**
+ * @summary Get a setting
+ */
+export const getSetting = async (key: string, options?: RequestInit): Promise<Setting> => {
+
+  return customFetch<Setting>(getGetSettingUrl(key),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSettingQueryKey = (key: string,) => {
+    return [
+    `/api/settings/${key}`
+    ] as const;
+    }
+
+
+export const getGetSettingQueryOptions = <TData = Awaited<ReturnType<typeof getSetting>>, TError = ErrorType<NotFoundResponse | InternalServerErrorResponse>>(key: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSetting>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSettingQueryKey(key);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSetting>>> = ({ signal }) => getSetting(key, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: key !== null && key !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSetting>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSettingQueryResult = NonNullable<Awaited<ReturnType<typeof getSetting>>>
+export type GetSettingQueryError = ErrorType<NotFoundResponse | InternalServerErrorResponse>
+
+
+/**
+ * @summary Get a setting
+ */
+
+export function useGetSetting<TData = Awaited<ReturnType<typeof getSetting>>, TError = ErrorType<NotFoundResponse | InternalServerErrorResponse>>(
+ key: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSetting>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSettingQueryOptions(key,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPutSettingUrl = (key: string,) => {
+
+
+
+
+  return `/api/settings/${key}`
+}
+
+/**
+ * @summary Set a setting
+ */
+export const putSetting = async (key: string,
+    settingInput: SettingInput, options?: RequestInit): Promise<Setting> => {
+
+  return customFetch<Setting>(getPutSettingUrl(key),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(settingInput)
+  }
+);}
+
+
+
+
+export const getPutSettingMutationOptions = <TError = ErrorType<BadRequestResponse | ConflictResponse | InternalServerErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putSetting>>, TError,{key: string;data: BodyType<SettingInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof putSetting>>, TError,{key: string;data: BodyType<SettingInput>}, TContext> => {
+
+const mutationKey = ['putSetting'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putSetting>>, {key: string;data: BodyType<SettingInput>}> = (props) => {
+          const {key,data} = props ?? {};
+
+          return  putSetting(key,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutSettingMutationResult = NonNullable<Awaited<ReturnType<typeof putSetting>>>
+    export type PutSettingMutationBody = BodyType<SettingInput>
+    export type PutSettingMutationError = ErrorType<BadRequestResponse | ConflictResponse | InternalServerErrorResponse>
+
+    /**
+ * @summary Set a setting
+ */
+export const usePutSetting = <TError = ErrorType<BadRequestResponse | ConflictResponse | InternalServerErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putSetting>>, TError,{key: string;data: BodyType<SettingInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof putSetting>>,
+        TError,
+        {key: string;data: BodyType<SettingInput>},
+        TContext
+      > => {
+      return useMutation(getPutSettingMutationOptions(options));
+    }
 

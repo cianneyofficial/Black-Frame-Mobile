@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
+import express from "express";
+import type { Request, RequestHandler } from "express";
 import type {
   ExchangeRate,
   InsertPhone,
@@ -8,11 +10,37 @@ import type {
   Setting,
 } from "@workspace/db/schema";
 import { createApp } from "../app";
+import {
+  parseAdminClerkUserIds,
+  createAdminAuthMiddlewares,
+  type VerifiedClerkSession,
+} from "../middlewares/clerk-auth";
 import type { ApiRepositories } from "./dependencies";
 
 const PHONE_ID = "30bca0c9-1ff9-45bf-a4ae-358b53acaa19";
 const MEDIA_ID = "d17d1b6c-92cb-4cf5-9e17-72e9c403df28";
 const API_BASE = "http://127.0.0.1";
+const testSessions = new WeakMap<Request, VerifiedClerkSession>();
+
+const testClerkSessionMiddleware: RequestHandler = (
+  request,
+  _response,
+  next,
+) => {
+  const testSession = request.get("x-test-session");
+  if (testSession === "admin") {
+    testSessions.set(request, {
+      isAuthenticated: true,
+      userId: "user_testadmin",
+    });
+  } else if (testSession === "member") {
+    testSessions.set(request, {
+      isAuthenticated: true,
+      userId: "user_testmember",
+    });
+  }
+  next();
+};
 
 function makeRepositories() {
   const phones: Phone[] = [];
@@ -149,7 +177,14 @@ function makeRepositories() {
 }
 
 const mockState = makeRepositories();
-const server = createApp(mockState.repositories).listen(0);
+const server = createApp(mockState.repositories, {
+  clerkSessionMiddleware: testClerkSessionMiddleware,
+  auth: {
+    resolveSession: (request) =>
+      testSessions.get(request) ?? { isAuthenticated: false, userId: null },
+    adminUserIds: new Set(["user_testadmin"]),
+  },
+}).listen(0);
 let baseUrl = "";
 
 before(async () => {
@@ -174,8 +209,23 @@ after(async () => {
   });
 });
 
-async function request(path: string, init?: RequestInit): Promise<Response> {
-  return fetch(`${baseUrl}${path}`, init);
+async function request(
+  path: string,
+  init?: RequestInit,
+  testSession: "admin" | "member" | null = "admin",
+): Promise<Response> {
+  const headers = new Headers(init?.headers);
+  if (testSession) headers.set("x-test-session", testSession);
+
+  const method = (init?.method ?? "GET").toUpperCase();
+  if (
+    ["POST", "PUT", "PATCH", "DELETE"].includes(method) &&
+    !headers.has("origin")
+  ) {
+    headers.set("origin", new URL(baseUrl).origin);
+  }
+
+  return fetch(`${baseUrl}${path}`, { ...init, headers });
 }
 
 async function readJson(response: Response): Promise<any> {
@@ -191,9 +241,118 @@ function json(body: unknown): RequestInit {
 }
 
 test("health route remains available", async () => {
-  const response = await request("/healthz");
+  const response = await request("/healthz", undefined, null);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { status: "ok" });
+
+  const headResponse = await request("/healthz", { method: "HEAD" }, null);
+  assert.equal(headResponse.status, 401);
+
+  const trailingSlash = await request("/healthz/", undefined, null);
+  assert.equal(trailingSlash.status, 401);
+});
+
+test("private API requires verified identity and allowlisted Admin access", async () => {
+  const unauthenticated = await request("/phones", undefined, null);
+  assert.equal(unauthenticated.status, 401);
+
+  const forgedHeader = await request(
+    "/phones",
+    { headers: { "X-User-Id": "user_testadmin" } },
+    null,
+  );
+  assert.equal(forgedHeader.status, 401);
+
+  const authenticatedMember = await request("/phones", undefined, "member");
+  assert.equal(authenticatedMember.status, 403);
+
+  const adminAccess = await request("/admin/access", undefined, "admin");
+  assert.equal(adminAccess.status, 200);
+  assert.deepEqual(await adminAccess.json(), { authorized: true });
+
+  const memberAccess = await request("/admin/access", undefined, "member");
+  assert.equal(memberAccess.status, 403);
+});
+
+test("Admin allowlist parser fails closed for missing, empty, or invalid IDs", () => {
+  assert.equal(parseAdminClerkUserIds(undefined).size, 0);
+  assert.equal(parseAdminClerkUserIds("   ").size, 0);
+  assert.equal(parseAdminClerkUserIds("user_testadmin,").size, 0);
+  assert.equal(parseAdminClerkUserIds("*,user_testadmin").size, 0);
+  assert.equal(
+    parseAdminClerkUserIds("user_testadmin;user_testmember").size,
+    0,
+  );
+  assert.equal(parseAdminClerkUserIds("user_testadmin,user_testadmin").size, 0);
+  assert.deepEqual(
+    [...parseAdminClerkUserIds(" user_testadmin, user_testmember ")],
+    ["user_testadmin", "user_testmember"],
+  );
+});
+
+test("authenticated users are denied when the Admin allowlist is absent", async () => {
+  const auth = createAdminAuthMiddlewares({
+    resolveSession: () => ({
+      isAuthenticated: true,
+      userId: "user_testadmin",
+    }),
+    adminUserIds: parseAdminClerkUserIds(undefined),
+  });
+  const app = express();
+  app.get(
+    "/admin-access",
+    auth.requireAuthenticatedUser,
+    auth.requireAdmin,
+    (_request, response) => response.sendStatus(200),
+  );
+  const testServer = app.listen(0);
+
+  await new Promise<void>((resolve, reject) => {
+    testServer.once("error", reject);
+    testServer.once("listening", resolve);
+  });
+
+  const address = testServer.address();
+  if (!address || typeof address === "string") {
+    testServer.close();
+    throw new Error("Test server did not bind to a TCP port");
+  }
+
+  try {
+    const response = await fetch(
+      `http://127.0.0.1:${address.port}/admin-access`,
+    );
+    assert.equal(response.status, 403);
+  } finally {
+    await new Promise<void>((resolve, reject) => {
+      testServer.close((error) => (error ? reject(error) : resolve()));
+      testServer.closeAllConnections();
+    });
+  }
+});
+
+test("write API rejects cross-origin requests before reaching route handlers", async () => {
+  const response = await request(
+    "/phones",
+    {
+      ...json({
+        model: "Blocked cross-origin phone",
+        purchasePrice: "10.00",
+        repairCost: "0.00",
+        salePrice: "20.00",
+        minimumPrice: "15.00",
+        status: "Disponible",
+        purchaseDate: "2026-09-26",
+        notes: "",
+      }),
+      headers: {
+        "content-type": "application/json",
+        origin: "https://attacker.example",
+      },
+    },
+    "admin",
+  );
+  assert.equal(response.status, 403);
 });
 
 test("phone routes validate, preserve decimals, and persist nested media", async () => {

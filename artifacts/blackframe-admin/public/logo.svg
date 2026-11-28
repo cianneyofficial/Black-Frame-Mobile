@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="title">
+  <title id="title">BLACK FRAME MOBILE</title>
+  <rect x="3" y="3" width="42" height="42" rx="9" fill="#101012" stroke="#08b8d1" stroke-width="2"/>
+  <path d="M14 12h20v4H18v6h13v4H18v6h16v4H14z" fill="#f5f5f5"/>
+  <path d="M36 12h3v24h-3z" fill="#08b8d1"/>
+</svg>

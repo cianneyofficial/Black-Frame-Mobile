@@ -18,6 +18,15 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
+ * Returns success only when the verified Clerk session is in the server allowlist.
+ * @summary Check Admin authorization
+ */
+export const CheckAdminAccessResponse = zod.object({
+  "authorized": zod.literal(true)
+})
+
+
+/**
  * Returns phones in the database-backed inventory.
  * @summary List phones
  */
@@ -463,3 +472,5 @@ export const PutSettingResponse = zod.object({
   "value": zod.string(),
   "updatedAt": zod.coerce.date()
 })
+
+

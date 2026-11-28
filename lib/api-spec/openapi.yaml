@@ -7,6 +7,8 @@ info:
 servers:
   - url: /api
     description: Base API path
+security:
+  - clerkSession: []
 tags:
   - name: health
     description: Health operations
@@ -25,6 +27,7 @@ paths:
       tags: [health]
       summary: Health check
       description: Returns server health status
+      security: []
       responses:
         "200":
           description: Healthy
@@ -32,6 +35,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+        default:
+          $ref: "#/components/responses/InternalServerError"
+  /admin/access:
+    get:
+      operationId: checkAdminAccess
+      tags: [admin]
+      summary: Check Admin authorization
+      description: Returns success only when the verified Clerk session is in the server allowlist.
+      responses:
+        "200":
+          description: The current session is authorized for Admin access
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAccessResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         default:
           $ref: "#/components/responses/InternalServerError"
   /phones:
@@ -307,6 +329,11 @@ paths:
         default:
           $ref: "#/components/responses/InternalServerError"
 components:
+  securitySchemes:
+    clerkSession:
+      type: apiKey
+      in: cookie
+      name: __session
   parameters:
     PhoneId:
       name: id
@@ -317,6 +344,18 @@ components:
         type: string
         minLength: 1
   responses:
+    Unauthorized:
+      description: A verified Clerk session is required
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Forbidden:
+      description: The verified user is not authorized for this Admin API
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
     BadRequest:
       description: Invalid request
       content:
@@ -342,6 +381,13 @@ components:
           schema:
             $ref: "#/components/schemas/ErrorResponse"
   schemas:
+    AdminAccessResponse:
+      type: object
+      required: [authorized]
+      properties:
+        authorized:
+          type: boolean
+          enum: [true]
     HealthStatus:
       type: object
       properties:

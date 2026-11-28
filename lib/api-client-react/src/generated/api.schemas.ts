@@ -5,6 +5,10 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface AdminAccessResponse {
+  authorized: true;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -55,16 +59,18 @@ export interface PhoneMediaInput {
 
 export interface Phone {
   id: string;
+  /** @nullable */
+  legacyId: string | null;
   /** @minLength 1 */
   model: string;
-  /** @minimum 0 */
-  purchasePrice: number;
-  /** @minimum 0 */
-  repairCost: number;
-  /** @minimum 0 */
-  salePrice: number;
-  /** @minimum 0 */
-  minimumPrice: number;
+  /** @pattern ^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$ */
+  purchasePrice: string;
+  /** @pattern ^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$ */
+  repairCost: string;
+  /** @pattern ^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$ */
+  salePrice: string;
+  /** @pattern ^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$ */
+  minimumPrice: string;
   status: PhoneStatus;
   purchaseDate: string;
   /** @nullable */
@@ -78,14 +84,16 @@ export interface Phone {
 export interface PhoneInput {
   /** @minLength 1 */
   model: string;
-  /** @minimum 0 */
-  purchasePrice: number;
-  /** @minimum 0 */
-  repairCost: number;
-  /** @minimum 0 */
-  salePrice: number;
-  /** @minimum 0 */
-  minimumPrice: number;
+  /** @nullable */
+  legacyId?: string | null;
+  /** @pattern ^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$ */
+  purchasePrice: string;
+  /** @pattern ^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$ */
+  repairCost: string;
+  /** @pattern ^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$ */
+  salePrice: string;
+  /** @pattern ^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$ */
+  minimumPrice: string;
   status: PhoneStatus;
   purchaseDate: string;
   /** @nullable */
@@ -97,19 +105,22 @@ export interface PhoneInput {
 export interface PhoneUpdate {
   /** @minLength 1 */
   model?: string;
-  /** @minimum 0 */
-  purchasePrice?: number;
-  /** @minimum 0 */
-  repairCost?: number;
-  /** @minimum 0 */
-  salePrice?: number;
-  /** @minimum 0 */
-  minimumPrice?: number;
+  /** @nullable */
+  legacyId?: string | null;
+  /** @pattern ^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$ */
+  purchasePrice?: string;
+  /** @pattern ^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$ */
+  repairCost?: string;
+  /** @pattern ^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$ */
+  salePrice?: string;
+  /** @pattern ^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$ */
+  minimumPrice?: string;
   status?: PhoneStatus;
   purchaseDate?: string;
   /** @nullable */
   soldDate?: string | null;
   notes?: string;
+  /** Media items to add; existing items remain unchanged. */
   media?: PhoneMediaInput[];
 }
 
@@ -123,14 +134,44 @@ export interface ExchangeRate {
   currencyFrom: string;
   /** @minLength 3 */
   currencyTo: string;
-  /** @exclusiveMinimum 0 */
-  rate: number;
+  /** @pattern ^(?=.*[1-9])(?:0|[1-9][0-9]{0,7})(?:\.[0-9]{1,6})?$ */
+  rate: string;
   updatedAt: string;
+}
+
+export interface ExchangeRateInput {
+  /** @minLength 3 */
+  currencyFrom: string;
+  /** @minLength 3 */
+  currencyTo: string;
+  /** @pattern ^(?=.*[1-9])(?:0|[1-9][0-9]{0,7})(?:\.[0-9]{1,6})?$ */
+  rate: string;
+}
+
+export interface Setting {
+  /** @minLength 1 */
+  key: string;
+  value: string;
+  updatedAt: string;
+}
+
+export interface SettingInput {
+  value: string;
 }
 
 export interface ErrorResponse {
   error: string;
 }
+
+/**
+ * A verified Clerk session is required
+ */
+export type UnauthorizedResponse = ErrorResponse;
+
+/**
+ * The verified user is not authorized for this Admin API
+ */
+export type ForbiddenResponse = ErrorResponse;
 
 /**
  * Invalid request
@@ -141,3 +182,14 @@ export type BadRequestResponse = ErrorResponse;
  * Resource not found
  */
 export type NotFoundResponse = ErrorResponse;
+
+/**
+ * Resource conflict
+ */
+export type ConflictResponse = ErrorResponse;
+
+/**
+ * Unexpected server error
+ */
+export type InternalServerErrorResponse = ErrorResponse;
+

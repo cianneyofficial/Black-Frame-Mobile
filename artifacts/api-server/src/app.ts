@@ -1,14 +1,50 @@
 import express, { type Express } from "express";
-import cors from "cors";
+import type { RequestHandler } from "express";
+import { clerkMiddleware } from "@clerk/express";
+import { publishableKeyFromHost } from "@clerk/shared/keys";
 import pinoHttp from "pino-http";
 import { createApiRouter } from "./routes";
-import { createDefaultRepositories, type ApiRepositories } from "./routes/dependencies";
+import {
+  createDefaultRepositories,
+  type ApiRepositories,
+} from "./routes/dependencies";
 import { logger } from "./lib/logger";
+import {
+  CLERK_PROXY_PATH,
+  clerkProxyMiddleware,
+  getClerkProxyHost,
+} from "./middlewares/clerkProxyMiddleware";
+import type { AdminAuthOptions } from "./middlewares/clerk-auth";
 
 export function createApp(
   repositories: ApiRepositories = createDefaultRepositories(),
+  options: {
+    clerkSessionMiddleware?: RequestHandler;
+    auth?: AdminAuthOptions;
+  } = {},
 ): Express {
   const app: Express = express();
+
+  app.set("trust proxy", 1);
+
+  app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
+
+  const sessionMiddleware =
+    options.clerkSessionMiddleware ??
+    clerkMiddleware((request) => ({
+      publishableKey: publishableKeyFromHost(
+        getClerkProxyHost(request) ?? "",
+        process.env.CLERK_PUBLISHABLE_KEY,
+      ),
+    }));
+
+  app.use((request, response, next) => {
+    if (request.method === "GET" && request.path === "/api/healthz") {
+      next();
+      return;
+    }
+    sessionMiddleware(request, response, next);
+  });
 
   app.use(
     pinoHttp({
@@ -29,11 +65,8 @@ export function createApp(
       },
     }),
   );
-  app.use(cors());
-  app.use(express.json());
-  app.use(express.urlencoded({ extended: true }));
 
-  app.use("/api", createApiRouter(repositories));
+  app.use("/api", createApiRouter(repositories, options.auth));
 
   app.use(
     (
